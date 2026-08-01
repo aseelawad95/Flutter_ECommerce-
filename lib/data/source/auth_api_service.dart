@@ -1,0 +1,51 @@
+import 'package:dartz/dartz.dart';
+import 'package:dio/dio.dart';
+import 'package:kashop/core/constants/api_urls.dart';
+import 'package:kashop/core/network/dio_client.dart';
+import 'package:kashop/data/models/login_req_params.dart';
+import 'package:kashop/data/models/signup_req_params.dart';
+import 'package:kashop/service_locator.dart';
+
+abstract class AuthApiService {
+
+  Future<Either> signup(SignupReqParams signupReq);
+  // Future<Either> getUser();
+  Future<Either> signin(LoginReqParams loginReq);
+} 
+
+
+class AuthApiServiceImpl extends AuthApiService {
+  @override
+  Future<Either<dynamic, dynamic>> signin(LoginReqParams loginReq) async {
+    try {
+   //https://kashopk-proj.runasp.net/api/Account/login
+     var response = await sl<DioClient>().post(
+        ApiUrls.login,
+        data: loginReq.toMap()
+      );
+
+      return Right(response);
+
+    } on DioException catch(e) {
+      return Left(e.response!.data['message']);
+    }
+  }
+  
+  @override
+  Future<Either<dynamic, dynamic>> signup(SignupReqParams signupReq) async {
+   try {
+     var response = await sl<DioClient>().post(
+        ApiUrls.register,
+        data: signupReq.toMap()
+      );
+
+      return Right(response);
+
+    } on DioException catch(e) {
+      return Left(e.response!.data['message']);
+    }
+  }
+
+}
+
+

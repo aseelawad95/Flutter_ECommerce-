@@ -1,0 +1,9 @@
+class ApiUrls {
+
+  static const baseURL = 'https://kashopk-proj.runasp.net/api/';
+  static const register = '${baseURL}Account/register';
+  static const userProfile = '${baseURL}users/profile';
+  static const login = '${baseURL}Account/login';
+  static const products = '${baseURL}Products';
+  static const categories = '${baseURL}categories';
+}
