@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:kashop/core/network/auth_interceptor.dart';
 
 import 'interceptors.dart';
 
@@ -14,7 +15,7 @@ class DioClient {
       sendTimeout: const Duration(seconds: 10),
       receiveTimeout: const Duration(seconds: 10)
     ),
-  )..interceptors.addAll([LoggerInterceptor()]);
+  )..interceptors.addAll([AuthInterceptor(),LoggerInterceptor()]);
 
   // GET METHOD
   Future < Response > get(

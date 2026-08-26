@@ -10,6 +10,7 @@ import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/data/models/login_req_params.dart';
 import 'package:kashop/domain/usecases/auth/login.dart' show LoginUseCase;
 import 'package:kashop/presentation/auth/pages/signup_page.dart';
+import 'package:kashop/presentation/home/pages/root.dart';
 import 'package:kashop/service_locator.dart';
 
 class LoginPage extends StatefulWidget {
@@ -47,7 +48,7 @@ class _LoginPageState extends State<LoginPage> {
               if (state is ButtonSuccessState) {
                 Navigator.pushReplacement(
                   context,
-                  MaterialPageRoute(builder: (context) => const SignUpPage()),
+                  MaterialPageRoute(builder: (context) => const Root()),
                 );
               }
               if (state is ButtonFailureState) {
