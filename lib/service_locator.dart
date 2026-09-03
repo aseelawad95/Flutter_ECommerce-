@@ -3,23 +3,28 @@ import 'package:kashop/core/network/dio_client.dart';
 import 'package:kashop/data/repository/auth/auth_repo_imp.dart';
 import 'package:kashop/data/repository/cart/cart_repo_impl.dart';
 import 'package:kashop/data/repository/category/category_repo_impl.dart';
+import 'package:kashop/data/repository/order/order_repo_impl.dart';
 import 'package:kashop/data/repository/product/product_repo_imp.dart';
 import 'package:kashop/data/source/auth_api_service.dart';
 import 'package:kashop/data/source/cart_api_service.dart';
 import 'package:kashop/data/source/category_api_service.dart';
+import 'package:kashop/data/source/order_api_service.dart';
 import 'package:kashop/data/source/product_api_service.dart';
 import 'package:kashop/domain/repository/auth/auth_repo.dart';
 import 'package:kashop/domain/repository/cart/cart_repo.dart';
 import 'package:kashop/domain/repository/category/category_repo.dart';
+import 'package:kashop/domain/repository/order/order_repo.dart';
 import 'package:kashop/domain/repository/product/product_repo.dart';
 import 'package:kashop/domain/usecases/auth/login.dart';
 import 'package:kashop/domain/usecases/auth/signup.dart';
 import 'package:kashop/domain/usecases/cart/cartItem_usecase.dart';
 import 'package:kashop/domain/usecases/category/category_usecase.dart';
+import 'package:kashop/domain/usecases/order/order_usecase.dart';
 import 'package:kashop/domain/usecases/product/product_details_usecase.dart';
 import 'package:kashop/domain/usecases/product/product_usecase.dart';
 import 'package:kashop/presentation/cart/pages/bloc/getcart/getcart_cubit.dart';
 import 'package:kashop/presentation/category/bloc/category_cubit.dart';
+import 'package:kashop/presentation/order/bloc/get_orders_cubit.dart';
 import 'package:kashop/presentation/product/bloc/product/products_cubit.dart';
 import 'package:kashop/presentation/product/bloc/productDetails/product_details_cubit.dart';
 
@@ -45,6 +50,10 @@ void setupServiceLocator() {
     CartApiServiceImpl()
   );
 
+  sl.registerSingleton<OrderApiService>(
+    OrderApiServiceImp()
+  );
+
 
    // Repositories
   sl.registerSingleton<AuthRepository>(
@@ -60,6 +69,10 @@ void setupServiceLocator() {
 
    sl.registerSingleton<CartRepository>(
     CartRepositoryImpl(sl<CartApiService>())
+  );
+
+   sl.registerSingleton<OrderRepository>(
+    OrderRepositoryImpl(sl<OrderApiService>())
   );
 
 
@@ -84,6 +97,10 @@ void setupServiceLocator() {
     CartItemUseCase()
   );
 
+   sl.registerSingleton<GetOrdersUseCase>(
+    GetOrdersUseCase()
+  );
+
     sl.registerSingleton<ProductDetailsUseCase>(ProductDetailsUseCase());
 
   sl.registerFactory<ProductsCubit>(() => ProductsCubit(sl<ProductUseCase>()));
@@ -94,5 +111,6 @@ void setupServiceLocator() {
 
    sl.registerFactory<GetcartCubit>(() => GetcartCubit(sl<CartItemUseCase>()));
 
+   sl.registerFactory<GetOrdersCubit>(() => GetOrdersCubit(sl<GetOrdersUseCase>()));
 
 }

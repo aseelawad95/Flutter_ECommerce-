@@ -85,8 +85,6 @@ class _CategoryListState extends State<CategoryList> {
                 ),
               );
             }
-
-            // CategoryInitial أو أي حالة تانية
             return const SizedBox.shrink();
           },
         ),

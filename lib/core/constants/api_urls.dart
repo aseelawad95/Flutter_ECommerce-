@@ -6,7 +6,7 @@ class ApiUrls {
   static const login = '${baseURL}Account/login';
   static const products = '${baseURL}Products';
   static const categories = '${baseURL}categories';
-    static const getCarts = '${baseURL}Carts';
-
+  static const getCarts = '${baseURL}Carts';
+  static const orders = '${baseURL}Orders';
   
 }
