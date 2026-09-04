@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/button/button_cubit.dart';
-import 'package:kashop/presentation/auth/pages/login_page.dart';
+import 'package:kashop/features/presentation/auth/pages/login_page.dart';
 import 'package:kashop/service_locator.dart';
+import 'package:kashop/splash_page.dart';
 
 void main() {
     setupServiceLocator();
@@ -19,7 +20,7 @@ class MyApp extends StatelessWidget {
       theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
       home: MultiBlocProvider(
         providers: [BlocProvider<ButtonCubit>(create: (_) => ButtonCubit())],
-        child:  LoginPage(),
+        child:  SplashPage(),
       ),
     );
   }
