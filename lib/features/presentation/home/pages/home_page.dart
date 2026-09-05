@@ -27,7 +27,7 @@ class _HomePageState extends State<HomePage> {
     return Scaffold(
       appBar: AppBar(
         backgroundColor: Colors.white,
-        leading: Icon(CupertinoIcons.arrow_left, color: AppColors.primaryColor),
+        // leading: Icon(CupertinoIcons.arrow_left, color: AppColors.primaryColor),
         title: CustomText(
           text: "ShopEase",
           color: AppColors.primaryColor,

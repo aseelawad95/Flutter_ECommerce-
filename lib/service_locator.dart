@@ -5,16 +5,19 @@ import 'package:kashop/features/data/repository/cart/cart_repo_impl.dart';
 import 'package:kashop/features/data/repository/category/category_repo_impl.dart';
 import 'package:kashop/features/data/repository/order/order_repo_impl.dart';
 import 'package:kashop/features/data/repository/product/product_repo_imp.dart';
+import 'package:kashop/features/data/repository/profile/profile_repo_impl.dart';
 import 'package:kashop/features/data/source/auth_api_service.dart';
 import 'package:kashop/features/data/source/cart_api_service.dart';
 import 'package:kashop/features/data/source/category_api_service.dart';
 import 'package:kashop/features/data/source/order_api_service.dart';
 import 'package:kashop/features/data/source/product_api_service.dart';
+import 'package:kashop/features/data/source/profile_api_service.dart';
 import 'package:kashop/features/domain/repository/auth/auth_repo.dart';
 import 'package:kashop/features/domain/repository/cart/cart_repo.dart';
 import 'package:kashop/features/domain/repository/category/category_repo.dart';
 import 'package:kashop/features/domain/repository/order/order_repo.dart';
 import 'package:kashop/features/domain/repository/product/product_repo.dart';
+import 'package:kashop/features/domain/repository/profile/profile_repo.dart';
 import 'package:kashop/features/domain/usecases/auth/login.dart';
 import 'package:kashop/features/domain/usecases/auth/signup.dart';
 import 'package:kashop/features/domain/usecases/cart/cartItem_usecase.dart';
@@ -22,11 +25,13 @@ import 'package:kashop/features/domain/usecases/category/category_usecase.dart';
 import 'package:kashop/features/domain/usecases/order/order_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_details_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_usecase.dart';
+import 'package:kashop/features/domain/usecases/profile/profile_usecase.dart';
 import 'package:kashop/features/presentation/cart/pages/bloc/getcart/getcart_cubit.dart';
 import 'package:kashop/features/presentation/category/bloc/category_cubit.dart';
 import 'package:kashop/features/presentation/order/bloc/get_orders_cubit.dart';
 import 'package:kashop/features/presentation/product/bloc/product/products_cubit.dart';
 import 'package:kashop/features/presentation/product/bloc/productDetails/product_details_cubit.dart';
+import 'package:kashop/features/presentation/profile/bloc/get_userby_id/get_userby_id_cubit.dart';
 
 final sl = GetIt.instance;
 
@@ -54,6 +59,9 @@ void setupServiceLocator() {
     OrderApiServiceImp()
   );
 
+ sl.registerSingleton<ProfileApiService>(
+    ProfileApiServiceImp()
+  );
 
    // Repositories
   sl.registerSingleton<AuthRepository>(
@@ -73,6 +81,10 @@ void setupServiceLocator() {
 
    sl.registerSingleton<OrderRepository>(
     OrderRepositoryImpl(sl<OrderApiService>())
+  );
+
+   sl.registerSingleton<ProfileRepository>(
+    UserRepositoryImpl(sl<ProfileApiService>())
   );
 
 
@@ -100,6 +112,9 @@ void setupServiceLocator() {
    sl.registerSingleton<GetOrdersUseCase>(
     GetOrdersUseCase()
   );
+    sl.registerSingleton<GetUserByIdUseCase>(
+    GetUserByIdUseCase()
+  );
 
     sl.registerSingleton<ProductDetailsUseCase>(ProductDetailsUseCase());
 
@@ -112,5 +127,8 @@ void setupServiceLocator() {
    sl.registerFactory<GetcartCubit>(() => GetcartCubit(sl<CartItemUseCase>()));
 
    sl.registerFactory<GetOrdersCubit>(() => GetOrdersCubit(sl<GetOrdersUseCase>()));
+
+      sl.registerFactory<GetUserbyIdCubit>(() => GetUserbyIdCubit(sl<GetUserByIdUseCase>()));
+
 
 }

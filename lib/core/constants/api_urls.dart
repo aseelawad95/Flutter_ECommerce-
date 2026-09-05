@@ -8,5 +8,6 @@ class ApiUrls {
   static const categories = '${baseURL}categories';
   static const getCarts = '${baseURL}Carts';
   static const orders = '${baseURL}Orders';
-  
+   static const user = '${baseURL}admin/Users';
+  static String userByUserId(String userId) => '$user/$userId';
 }

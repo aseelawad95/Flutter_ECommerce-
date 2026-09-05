@@ -15,7 +15,6 @@ class CartApiServiceImpl extends CartApiService {
   Future<Either<Failure, List<CartItemModel>>> getCarts() async {
     try {
       final response = await sl<DioClient>().get(ApiUrls.getCarts);
-      print("res:${response}");
       final List<CartItemModel> carts = (response.data as List)
           .map((json) => CartItemModel.fromJson(json))
           .toList();

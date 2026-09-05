@@ -1,5 +1,7 @@
+import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
+import 'package:kashop/core/constants/app_colors.dart';
 
 class SplashPageBody extends StatefulWidget {
   const SplashPageBody({super.key});
@@ -44,12 +46,47 @@ class _SplashViewBodyState extends State<SplashPageBody>
 
   @override
   Widget build(BuildContext context) {
+    final size = MediaQuery.of(context).size;
     return Stack(
       fit: StackFit.expand,
       children: [
-        Image.asset(
-          "assets/home/heter.jpg",
-          fit: BoxFit.cover,
+        Center(
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            children: [
+              Transform.rotate(
+                angle: 0.1,
+                child: Container(
+                  width: 64,
+                  height: 64,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(16),
+                    color: AppColors.primaryColor,
+                  ),
+                  child: Icon(
+                    CupertinoIcons.bag_fill,
+                    color: Colors.white,
+                    size: 32,
+                  ),
+                ),
+              ),
+              SizedBox(height: size.height * 0.03),
+
+              CustomText(
+                text: "ShopEase",
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: 20,
+              ),
+               SizedBox(height: size.height * 0.01),
+              CustomText(
+                color: AppColors.textColor,
+                text:
+                    "Find your favorites and enjoy a \n seamless shopping experience.",
+              ),
+            ],
+          ),
         ),
 
         Align(
@@ -59,41 +96,42 @@ class _SplashViewBodyState extends State<SplashPageBody>
             child: FadeTransition(
               opacity: _fadeAnimation,
               child: Padding(
-                padding: const EdgeInsets.only(bottom: 100),  
+                padding: const EdgeInsets.only(bottom: 100),
                 child: Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                 
                     const SizedBox(height: 16),
-                      CustomText(text: "TerraStone",
-                       fontSize: 32,
-                        fontWeight: FontWeight.bold,
-                        color: Colors.white,
-                        //  letterSpacing: 1.5,
-                        //   textAlign: TextAlign.center,
-                        // shadows: [
-                        //   Shadow(
-                        //     blurRadius: 8,
-                        //     color: Colors.black45,
-                        //     offset: Offset(0, 2),
-                        //   ),
-                        // ],
-                      ),
-                     const SizedBox(height: 10),
-                      CustomText(text: "FIND YOUR PLACE IN THE WORLD",
-                       fontSize: 16,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white,
-                        //  letterSpacing: 1,
-                        //   textAlign: TextAlign.center,
-                        // shadows: [
-                        //   Shadow(
-                        //     blurRadius: 8,
-                        //     color: Colors.black45,
-                        //     offset: Offset(0, 2),
-                        //   ),
-                        // ],
-                      ),
+                    CustomText(
+                      text: "TerraStone",
+                      fontSize: 32,
+                      fontWeight: FontWeight.bold,
+                      color: Colors.white,
+                      //  letterSpacing: 1.5,
+                      //   textAlign: TextAlign.center,
+                      // shadows: [
+                      //   Shadow(
+                      //     blurRadius: 8,
+                      //     color: Colors.black45,
+                      //     offset: Offset(0, 2),
+                      //   ),
+                      // ],
+                    ),
+                    const SizedBox(height: 10),
+                    CustomText(
+                      text: "FIND YOUR PLACE IN THE WORLD",
+                      fontSize: 16,
+                      fontWeight: FontWeight.w500,
+                      color: Colors.white,
+                      //  letterSpacing: 1,
+                      //   textAlign: TextAlign.center,
+                      // shadows: [
+                      //   Shadow(
+                      //     blurRadius: 8,
+                      //     color: Colors.black45,
+                      //     offset: Offset(0, 2),
+                      //   ),
+                      // ],
+                    ),
                   ],
                 ),
               ),
