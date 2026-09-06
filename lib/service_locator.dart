@@ -20,17 +20,21 @@ import 'package:kashop/features/domain/repository/product/product_repo.dart';
 import 'package:kashop/features/domain/repository/profile/profile_repo.dart';
 import 'package:kashop/features/domain/usecases/auth/login.dart';
 import 'package:kashop/features/domain/usecases/auth/signup.dart';
+import 'package:kashop/features/domain/usecases/cart/addtocart_usecase.dart';
 import 'package:kashop/features/domain/usecases/cart/cartItem_usecase.dart';
 import 'package:kashop/features/domain/usecases/category/category_usecase.dart';
 import 'package:kashop/features/domain/usecases/order/order_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_details_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_usecase.dart';
+import 'package:kashop/features/domain/usecases/profile/edit_user_usecase.dart';
 import 'package:kashop/features/domain/usecases/profile/profile_usecase.dart';
-import 'package:kashop/features/presentation/cart/pages/bloc/getcart/getcart_cubit.dart';
+import 'package:kashop/features/presentation/auth/bloc/add_to_cart/add_to_cart_cubit.dart';
+import 'package:kashop/features/presentation/auth/bloc/getcart/getcart_cubit.dart';
 import 'package:kashop/features/presentation/category/bloc/category_cubit.dart';
 import 'package:kashop/features/presentation/order/bloc/get_orders_cubit.dart';
 import 'package:kashop/features/presentation/product/bloc/product/products_cubit.dart';
 import 'package:kashop/features/presentation/product/bloc/productDetails/product_details_cubit.dart';
+import 'package:kashop/features/presentation/profile/bloc/editUser/edit_user_cubit.dart';
 import 'package:kashop/features/presentation/profile/bloc/get_userby_id/get_userby_id_cubit.dart';
 
 final sl = GetIt.instance;
@@ -116,7 +120,14 @@ void setupServiceLocator() {
     GetUserByIdUseCase()
   );
 
-    sl.registerSingleton<ProductDetailsUseCase>(ProductDetailsUseCase());
+    sl.registerSingleton<AddToCartUseCase>(
+    AddToCartUseCase()
+  );
+  sl.registerSingleton<EditUserUseCase>(
+    EditUserUseCase()
+  );
+  
+  sl.registerSingleton<ProductDetailsUseCase>(ProductDetailsUseCase());
 
   sl.registerFactory<ProductsCubit>(() => ProductsCubit(sl<ProductUseCase>()));
 
@@ -128,7 +139,9 @@ void setupServiceLocator() {
 
    sl.registerFactory<GetOrdersCubit>(() => GetOrdersCubit(sl<GetOrdersUseCase>()));
 
-      sl.registerFactory<GetUserbyIdCubit>(() => GetUserbyIdCubit(sl<GetUserByIdUseCase>()));
+   sl.registerFactory<GetUserbyIdCubit>(() => GetUserbyIdCubit(sl<GetUserByIdUseCase>()));
 
+   sl.registerFactory<AddToCartCubit>(() => AddToCartCubit(sl<AddToCartUseCase>()));
 
+   sl.registerFactory<EditUserCubit>(() => EditUserCubit(sl<EditUserUseCase>()));
 }

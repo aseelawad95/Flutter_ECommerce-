@@ -10,10 +10,12 @@ class ProductList extends StatelessWidget {
     required this.image,
     required this.text,
     required this.price,
+    this.onTap,
   });
   final String image;
   final String text;
   final String price;
+  final VoidCallback? onTap;
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -79,17 +81,20 @@ class ProductList extends StatelessWidget {
                 text: price,
                 color: AppColors.primaryColor,
               ),
-              Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(
-                  borderRadius: BorderRadius.circular(50),
-                  color: AppColors.fourthColor,
-                ),
-                child: Icon(
-                  CupertinoIcons.add,
-                  size: 16,
-                  color: Color(0xff121C28),
+              GestureDetector(
+                onTap: onTap,
+                child: Container(
+                  width: 32,
+                  height: 32,
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(50),
+                    color: AppColors.fourthColor,
+                  ),
+                  child: Icon(
+                    CupertinoIcons.add,
+                    size: 16,
+                    color: Color(0xff121C28),
+                  ),
                 ),
               ),
             ],

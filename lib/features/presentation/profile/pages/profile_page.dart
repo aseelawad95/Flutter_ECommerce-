@@ -1,15 +1,15 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/helper_function/token_helper.dart';
+import 'package:kashop/features/data/models/profile_model.dart';
+import 'package:kashop/features/presentation/profile/bloc/editUser/edit_user_cubit.dart';
 import 'package:kashop/features/presentation/profile/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:kashop/features/presentation/profile/widgets/account_status_card.dart';
 import 'package:kashop/features/presentation/profile/widgets/edit_profile_card.dart';
 import 'package:kashop/features/presentation/profile/widgets/get_user_bloc_builder.dart';
 import 'package:kashop/features/presentation/profile/widgets/logout_button.dart';
 import 'package:kashop/features/presentation/profile/widgets/menu_card.dart';
-import 'package:kashop/features/presentation/profile/widgets/profile_header.dart';
 import 'package:kashop/service_locator.dart';
 
 class Spacing {
@@ -38,19 +38,18 @@ class ProfilePage extends StatefulWidget {
 
 class _ProfilePageState extends State<ProfilePage> {
   String? userId;
-  final _nameController = TextEditingController(text: 'Alex Harrison');
-  final _emailController = TextEditingController(
-    text: 'alex.harrison@example.com',
-  );
-   bool isLoading = true;
+  final _nameController = TextEditingController();
+  final _emailController = TextEditingController();
+  bool isLoading = true;
   bool _isAccountActive = true;
 
-@override
+  @override
   void initState() {
-   _loadUserId();
+    _loadUserId();
     super.initState();
   }
- Future<void> _loadUserId() async {
+
+  Future<void> _loadUserId() async {
     final id = await TokenHelper.getUserId();
 
     setState(() {
@@ -64,12 +63,6 @@ class _ProfilePageState extends State<ProfilePage> {
     _nameController.dispose();
     _emailController.dispose();
     super.dispose();
-  }
-
-  void _onUpdateProfile() {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Profile updated')));
   }
 
   void _onLogout() {
@@ -88,15 +81,39 @@ class _ProfilePageState extends State<ProfilePage> {
           ),
           children: [
             BlocProvider(
-              create: (_) => sl<GetUserbyIdCubit>()
-                                  ..getUserById(userId??""),
-              child: GetUserBlocBuilderBody(),
+              create: (_) => sl<GetUserbyIdCubit>()..getUserById(userId ?? ""),
+              child: BlocListener<GetUserbyIdCubit, GetUserbyIdState>(
+                listener: (context, state) {
+                  if (state is GetUserByIdLoaded) {
+                    _nameController.text = state.user.userName;
+                    _emailController.text = state.user.email;
+                  }
+                },
+                child: GetUserBlocBuilderBody(),
+              ),
             ),
             const SizedBox(height: Spacing.lg),
-            EditProfileCard(
-              nameController: _nameController,
-              emailController: _emailController,
-              onUpdate: _onUpdateProfile,
+            BlocProvider(
+              create: (_) => sl<EditUserCubit>(),
+              child: Builder(
+                builder: (context) {
+                  return EditProfileCard(
+                    nameController: _nameController,
+                    emailController: _emailController,
+                    onUpdate: () {
+                      context.read<EditUserCubit>().editUser(
+                        userId!,
+                        UserModel(
+                          id: userId!,
+                          userName: _nameController.text,
+                          email: _emailController.text,
+                          phoneNumber: "",
+                        ),
+                      );
+                    },
+                  );
+                }
+              ),
             ),
             const SizedBox(height: Spacing.md),
             AccountStatusCard(
@@ -123,4 +140,3 @@ class _ProfilePageState extends State<ProfilePage> {
     );
   }
 }
-

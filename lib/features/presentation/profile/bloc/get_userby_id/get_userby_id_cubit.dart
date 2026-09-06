@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:kashop/features/domain/entities/profile.dart';
+import 'package:kashop/features/domain/entities/user.dart';
 import 'package:kashop/features/domain/usecases/profile/profile_usecase.dart';
 
 part 'get_userby_id_state.dart';

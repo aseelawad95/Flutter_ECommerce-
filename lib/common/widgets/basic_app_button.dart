@@ -1,4 +1,3 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/button/button_cubit.dart';
@@ -50,11 +49,11 @@ class BasicAppButton extends StatelessWidget {
       decoration: BoxDecoration(      
         borderRadius: BorderRadius.circular(16),
         boxShadow: [
-          BoxShadow(
-            color: AppColors.primaryColor.withOpacity(0.5),
-            offset: const Offset(0, 5),
-            blurRadius: 17,
-          )
+          // BoxShadow(
+          //   color: AppColors.primaryColor.withOpacity(0.5),
+          //   offset: const Offset(0, 5),
+          //   blurRadius: 17,
+          // )
         ]
       ),
       child: ElevatedButton(      
@@ -75,10 +74,10 @@ class BasicAppButton extends StatelessWidget {
                 fontWeight: FontWeight.w500,
                 fontSize: 15,
              ),
-             SizedBox(width: 5,),
-             Icon(CupertinoIcons.arrow_right,
-             color: Colors.white,
-             )
+            //  SizedBox(width: 5,),
+            //  Icon(CupertinoIcons.arrow_right,
+            //  color: Colors.white,
+            //  )
           ],
         )
       ),

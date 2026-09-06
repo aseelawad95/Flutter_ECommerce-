@@ -5,7 +5,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_btn.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
-import 'package:kashop/features/presentation/cart/pages/bloc/getcart/getcart_cubit.dart';
+import 'package:kashop/features/presentation/auth/bloc/getcart/getcart_cubit.dart';
 
 class CartItemList extends StatefulWidget {
   const CartItemList({super.key});

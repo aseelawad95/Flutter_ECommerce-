@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:kashop/core/errors/server_failure.dart';
 import 'package:kashop/features/data/source/cart_api_service.dart';
+import 'package:kashop/features/domain/entities/add_to_cart_model.dart';
 import 'package:kashop/features/domain/entities/cart.dart';
 import 'package:kashop/features/domain/repository/cart/cart_repo.dart';
 
@@ -20,6 +21,11 @@ class CartRepositoryImpl extends CartRepository {
         return Right(products);
       },
     );
+  }
+
+  @override
+  Future<Either<Failure, void>> addToCart(AddToCartModel request) {
+    return cartApiService.addToCart(request);
   }
 
 }
