@@ -6,17 +6,17 @@ class CartItem extends Equatable {
   final String productImage;
   final double price;
   final double discount;
-  final int count;
-  final double subTotal;
+   int count;
+   double subTotal;
 
-  const CartItem({
+   CartItem({
     required this.productId,
     required this.productName,
     required this.productImage,
     required this.price,
     required this.discount,
-    required this.count,
-    required this.subTotal,
+     this.count = 1,
+     this.subTotal = 0.0,
   });
 
   @override

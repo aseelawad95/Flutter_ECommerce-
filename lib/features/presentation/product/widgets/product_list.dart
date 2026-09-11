@@ -11,11 +11,16 @@ class ProductList extends StatelessWidget {
     required this.text,
     required this.price,
     this.onTap,
+    this.onFavoriteTap,
+    this.isFavorite = false,
   });
   final String image;
   final String text;
   final String price;
   final VoidCallback? onTap;
+  final VoidCallback? onFavoriteTap;
+  final bool isFavorite;
+
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -52,16 +57,19 @@ class ProductList extends StatelessWidget {
               Positioned(
                 top: 8,
                 right: 8,
-                child: Container(
-                  decoration: BoxDecoration(
-                    color: Colors.white.withOpacity(0.7),
-                    shape: BoxShape.circle,
-                  ),
-                  padding: EdgeInsets.all(6),
-                  child: Icon(
-                    CupertinoIcons.heart,
-                    color: Colors.red,
+                child: GestureDetector(
+                  onTap: onFavoriteTap, 
+                  child: Container(
+                    decoration: BoxDecoration(
+                      color: Colors.white.withOpacity(0.7),
+                      shape: BoxShape.circle,
+                    ),
+                    padding: EdgeInsets.all(6),
+                    child: Icon(
+                    isFavorite ? CupertinoIcons.heart_fill : CupertinoIcons.heart,
+                    color:isFavorite ? Colors.red : Colors.black,
                     size: 20,
+                  ),
                   ),
                 ),
               ),

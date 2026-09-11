@@ -6,13 +6,14 @@ class Product extends Equatable {
   final String description;
   final String image;
   final double price;
+  final bool isFavourite;
 
   const Product({
     required this.id,
     required this.name,
     required this.description,
     required this.image,
-    required this.price,
+    required this.price, required this.isFavourite,
   });
 
   @override

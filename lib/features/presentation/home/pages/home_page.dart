@@ -3,15 +3,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
-import 'package:kashop/features/domain/entities/product.dart';
-import 'package:kashop/features/presentation/auth/bloc/add_to_cart/add_to_cart_cubit.dart';
+import 'package:kashop/features/presentation/cart/bloc/add_to_cart/add_to_cart_cubit.dart';
+import 'package:kashop/features/presentation/cart/widgets/add_to_cart_bulder.dart';
 import 'package:kashop/features/presentation/category/bloc/category_cubit.dart';
+import 'package:kashop/features/presentation/favorite/bloc/toggleFavorite/toggle_favorite_cubit.dart';
 import 'package:kashop/features/presentation/home/widgets/banner.dart';
 import 'package:kashop/features/presentation/category/widgets/category_list.dart';
 import 'package:kashop/features/presentation/home/widgets/custom_search.dart';
 import 'package:kashop/features/presentation/product/bloc/product/products_cubit.dart';
 import 'package:kashop/features/presentation/product/pages/product_details_page.dart';
-import 'package:kashop/features/presentation/product/widgets/product_list.dart';
 import 'package:kashop/service_locator.dart';
 
 class HomePage extends StatefulWidget {
@@ -97,8 +97,11 @@ class _HomePageState extends State<HomePage> {
                             );
                           },
                           child: BlocProvider(
-                             create: (_) => sl<AddToCartCubit>(),
-                            child: AddToCartBlocBuilder(product: product),
+                            create: (_) => sl<AddToCartCubit>(),
+                            child: BlocProvider(
+                              create: (_) => sl<ToggleFavoriteCubit>(),
+                              child: AddToCartBlocBuilder(product: product),
+                            ),
                           ),
                         );
                       }, childCount: products.length),
@@ -121,36 +124,3 @@ class _HomePageState extends State<HomePage> {
   }
 }
 
-class AddToCartBlocBuilder extends StatelessWidget {
-  const AddToCartBlocBuilder({super.key, required this.product});
-
-  final Product product;
-
-  @override
-  Widget build(BuildContext context) {
-    return BlocListener<AddToCartCubit, AddToCartState>(
-      listener: (context, state) {
-        if (state is AddToCartError) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text(state.message)),
-          );
-        } else if (state is AddToCartLoaded) {
-          ScaffoldMessenger.of(context).showSnackBar(
-            const SnackBar(content: Text("تمت الإضافة للسلة بنجاح")),
-          );
-        }
-      },
-      child: ProductList(
-        onTap: () {
-          context.read<AddToCartCubit>().addToCart(
-            productId: product.id,
-            count: 1,
-          );
-        },
-        image: product.image,
-        text: product.name,
-        price: "\$${product.price}",
-      ),
-    );
-  }
-}

@@ -18,7 +18,8 @@ class ProductApiServiceImpl extends ProductApiService {
    @override
   Future<Either<Failure, List<ProductModel>>> getAllProducts() async {
      try {
-      final response = await sl<DioClient>().get(ApiUrls.products);
+      final response = await sl<DioClient>().get(ApiUrls.products,
+      );
 
      final List<ProductModel> products = (response.data['data'] as List)
     .map((json) => ProductModel.fromJson(json))

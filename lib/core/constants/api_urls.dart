@@ -13,5 +13,9 @@ class ApiUrls {
   static String userByUserId(String userId) => '$user/$userId';
    static const editUser = '${baseURL}admin/edit-user';
   static String editUserByUserId(String userId) => '$editUser/$userId';
-  
+  static const refreshToken = '${baseURL}Account/RefreshToken';
+   static const favorites = '${baseURL}Favorites';
+   static String favoritesByUserId(String userId) => '$favorites/$userId';
+    static String favoriteToggle(int id, String userId) =>
+      '${baseURL}Favorites/$id/toggle?userId=$userId';
 }

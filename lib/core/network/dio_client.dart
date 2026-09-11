@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:cookie_jar/cookie_jar.dart';
 import 'package:dio_cookie_manager/dio_cookie_manager.dart';
 import 'package:kashop/core/network/auth_interceptor.dart';
+import 'package:kashop/core/network/token_intercepter.dart';
 
 import 'interceptors.dart';
 
@@ -24,9 +25,10 @@ class DioClient {
     );
 
     _dio.interceptors.addAll([
-      CookieManager(_cookieJar),
+      // CookieManager(_cookieJar),
       AuthInterceptor(_dio),
       LoggerInterceptor(),
+      // TokenInterceptor()
     ]);
   }
 

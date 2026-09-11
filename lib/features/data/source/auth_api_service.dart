@@ -1,6 +1,7 @@
 import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:kashop/core/constants/api_urls.dart';
+import 'package:kashop/core/helper_function/shared_prefs.dart';
 import 'package:kashop/core/network/dio_client.dart';
 import 'package:kashop/features/data/models/login_req_params.dart';
 import 'package:kashop/features/data/models/signup_req_params.dart';
@@ -11,14 +12,15 @@ abstract class AuthApiService {
   Future<Either> signup(SignupReqParams signupReq);
   // Future<Either> getUser();
   Future<Either> signin(LoginReqParams loginReq);
+  Future<Either> refreshToken(String oldToken);
 } 
 
 
 class AuthApiServiceImpl extends AuthApiService {
+  
   @override
   Future<Either<dynamic, dynamic>> signin(LoginReqParams loginReq) async {
     try {
-   //https://kashopk-proj.runasp.net/api/Account/login
      var response = await sl<DioClient>().post(
         ApiUrls.login,
         data: loginReq.toMap()
@@ -45,6 +47,31 @@ class AuthApiServiceImpl extends AuthApiService {
       return Left(e.response!.data['message']);
     }
   }
+@override
+Future<Either> refreshToken(String refreshToken) async {
+  try {
+    final response = await Dio().post(
+      ApiUrls.refreshToken,
+      data: {'refreshToken': refreshToken},
+    );
+
+    print('✅ Refresh response: ${response.data}');
+
+    final newAccessToken = response.data['accessToken'];
+    final newRefreshToken = response.data['refreshToken'];
+
+    if (newAccessToken != null && newRefreshToken != null) {
+      await SharedPrefsHelper.instance.setString('accessToken', newAccessToken);
+      await SharedPrefsHelper.instance.setString('refreshToken', newRefreshToken);
+    }
+
+    return Right(response);
+  } on DioException catch (e) {
+    print('❌ Refresh error status: ${e.response?.statusCode}');
+    print('❌ Refresh error data: ${e.response?.data}');
+    return Left(e.response?.data ?? e.message ?? 'Refresh token failed');
+  }
+}
 
 }
 

@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/helper_function/token_helper.dart';
 import 'package:kashop/features/data/models/profile_model.dart';
+import 'package:kashop/features/presentation/favorite/pages/favorite_page.dart';
 import 'package:kashop/features/presentation/profile/bloc/editUser/edit_user_cubit.dart';
 import 'package:kashop/features/presentation/profile/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:kashop/features/presentation/profile/widgets/account_status_card.dart';
@@ -121,9 +122,16 @@ class _ProfilePageState extends State<ProfilePage> {
               onChanged: (value) => setState(() => _isAccountActive = value),
             ),
             const SizedBox(height: Spacing.md),
-            const MenuCard(
-              icon: Icons.location_on_outlined,
-              label: 'Saved Addresses',
+             MenuCard(
+              onTap: () {
+                // Navigate to the Saved Favorites page
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => const FavoritePage()),
+                );
+              },
+              icon: Icons.favorite_sharp,
+              label: 'Saved Favorites',
             ),
             const SizedBox(height: Spacing.md),
             const MenuCard(

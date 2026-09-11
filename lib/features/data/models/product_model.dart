@@ -7,6 +7,7 @@ class ProductModel {
   final String image;
   final double price;
   final int quantity;
+  final bool isFavourite;
 
   ProductModel({
     required this.id,
@@ -14,15 +15,17 @@ class ProductModel {
     required this.image,
     required this.price,
     required this.quantity,
+    required this.isFavourite
   });
 
   factory ProductModel.fromJson(Map<String, dynamic> json) {
     return ProductModel(
       id: json['id'] ?? 0,
       name: json['name'] ?? '',
-      image: json['mainImage'] ?? '',   // ✅ الاسم الصحيح mainImage
+      image: json['mainImage'] ?? '',   
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       quantity: json['quantity'] ?? 0,
+      isFavourite: json['isFavourite'] ?? false
     );
   }
 
@@ -34,6 +37,7 @@ class ProductModel {
       'mainImage': image,
       'price': price,
       'quantity': quantity,
+      "isFavourite" : isFavourite
     };
   }
 
@@ -44,6 +48,7 @@ class ProductModel {
       name: name,
       image: image,
       price: price, description: '',
+      isFavourite: isFavourite
     );
   }
 }
