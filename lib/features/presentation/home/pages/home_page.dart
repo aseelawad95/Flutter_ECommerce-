@@ -10,6 +10,7 @@ import 'package:kashop/features/presentation/favorite/bloc/toggleFavorite/toggle
 import 'package:kashop/features/presentation/home/widgets/banner.dart';
 import 'package:kashop/features/presentation/category/widgets/category_list.dart';
 import 'package:kashop/features/presentation/home/widgets/custom_search.dart';
+import 'package:kashop/features/presentation/home/widgets/home_app_bar.dart';
 import 'package:kashop/features/presentation/product/bloc/product/products_cubit.dart';
 import 'package:kashop/features/presentation/product/pages/product_details_page.dart';
 import 'package:kashop/service_locator.dart';
@@ -27,21 +28,7 @@ class _HomePageState extends State<HomePage> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
-      appBar: AppBar(
-        backgroundColor: Colors.white,
-        // leading: Icon(CupertinoIcons.arrow_left, color: AppColors.primaryColor),
-        title: CustomText(
-          text: "ShopEase",
-          color: AppColors.primaryColor,
-          fontWeight: FontWeight.bold,
-        ),
-        actions: [
-          Padding(
-            padding: const EdgeInsets.only(right: 20),
-            child: Icon(CupertinoIcons.bell, color: AppColors.textColor),
-          ),
-        ],
-      ),
+     appBar: const HomeAppBar(),
       body: Padding(
         padding: const EdgeInsets.only(top: 15, left: 16, right: 16),
         child: CustomScrollView(

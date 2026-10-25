@@ -8,7 +8,7 @@ import 'package:kashop/features/data/models/product_model.dart';
 import 'package:kashop/service_locator.dart';
 
 abstract class ProductApiService {
-
+  
    Future<Either<Failure, List<ProductModel>>> getAllProducts();
    Future<Either<Failure, ProductDetailModel>> getProductById(int  id);
 } 

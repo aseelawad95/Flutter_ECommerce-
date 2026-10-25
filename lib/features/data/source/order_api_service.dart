@@ -26,7 +26,5 @@ class OrderApiServiceImp extends OrderApiService{
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
-  
   }
-
 }

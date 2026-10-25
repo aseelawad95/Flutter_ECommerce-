@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/button/button_cubit.dart';
 import 'package:kashop/core/helper_function/shared_prefs.dart';
+import 'package:kashop/features/presentation/auth/pages/login_page.dart';
 import 'package:kashop/service_locator.dart';
 import 'package:kashop/splash_page.dart';
 
@@ -20,10 +21,10 @@ class MyApp extends StatelessWidget {
       providers: [
         BlocProvider<ButtonCubit>(create: (_) => ButtonCubit()),
               ],
-      child: MaterialApp(
+        child: MaterialApp(
         debugShowCheckedModeBanner: false,
         title: 'Flutter Demo',
-        theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
+        // theme: ThemeData(colorScheme: .fromSeed(seedColor: Colors.deepPurple)),
         home: SplashPage(),
       ),
     );
