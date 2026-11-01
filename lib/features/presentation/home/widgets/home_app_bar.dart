@@ -34,9 +34,11 @@ class _HomeAppBarState extends State<HomeAppBar> {
     try {
       final position = await _locationService.getCurrentPosition();
       final address = await _locationService.getAddressFromPosition(position);
-           debugPrint('Latitude: ${position.latitude}');
-            debugPrint('Longitude: ${position.longitude}');
-            debugPrint('Address: $address');
+
+          debugPrint('Latitude: ${position.latitude}');
+          debugPrint('Longitude: ${position.longitude}');
+          debugPrint('Address: $address');
+
       if (!mounted) return;
       setState(() => _address = address);
     } on LocationException catch (e) {

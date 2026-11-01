@@ -32,7 +32,6 @@ class SharedPrefsHelper {
 
   String? getString(String key) => _instance.getString(key);
 
-  // ---------------- Bool ----------------
   Future<bool> setBool(String key, bool value) =>
       _instance.setBool(key, value);
 

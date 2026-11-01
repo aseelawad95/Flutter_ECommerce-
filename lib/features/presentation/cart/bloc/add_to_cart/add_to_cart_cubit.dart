@@ -1,6 +1,6 @@
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
-import 'package:kashop/features/domain/entities/add_to_cart_model.dart';
+import 'package:kashop/features/data/models/add_to_cart.dart';
 import 'package:kashop/features/domain/usecases/cart/addtocart_usecase.dart';
 
 part 'add_to_cart_state.dart';

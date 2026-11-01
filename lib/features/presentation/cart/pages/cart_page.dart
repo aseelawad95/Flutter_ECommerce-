@@ -5,6 +5,7 @@ import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/features/presentation/cart/bloc/getcart/getcart_cubit.dart';
 import 'package:kashop/features/presentation/cart/widgets/cart_item_list.dart';
+import 'package:kashop/features/presentation/checkout/bloc/checkout/checkout_cubit.dart';
 import 'package:kashop/service_locator.dart';
 
 class CartPage extends StatefulWidget {
@@ -40,8 +41,12 @@ class _CartPageState extends State<CartPage> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                BlocProvider(
-                  create: (_) => sl<GetcartCubit>()..getCarts(),
+                MultiBlocProvider(
+                  providers: [
+                     BlocProvider(create: (_) => sl<GetcartCubit>()..getCarts()),
+                    BlocProvider(create: (_) => CheckoutCubit()),
+                  ],
+                  
                   child: CartItemList(),
                 ),
               ],

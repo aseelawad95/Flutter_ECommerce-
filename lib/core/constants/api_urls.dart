@@ -10,6 +10,7 @@ class ApiUrls {
   static const orders = '${baseURL}Orders';
   static const user = '${baseURL}admin/Users';
   static const checkouts = '${baseURL}Checkouts';
+  
   static String userByUserId(String userId) => '$user/$userId';
   static const editUser = '${baseURL}admin/edit-user';
   static String editUserByUserId(String userId) => '$editUser/$userId';

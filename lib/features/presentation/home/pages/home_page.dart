@@ -12,7 +12,9 @@ import 'package:kashop/features/presentation/category/widgets/category_list.dart
 import 'package:kashop/features/presentation/home/widgets/custom_search.dart';
 import 'package:kashop/features/presentation/home/widgets/home_app_bar.dart';
 import 'package:kashop/features/presentation/product/bloc/product/products_cubit.dart';
+import 'package:kashop/features/presentation/product/bloc/searchProduct/search_product_state.dart';
 import 'package:kashop/features/presentation/product/pages/product_details_page.dart';
+import 'package:kashop/features/presentation/product/pages/product_search_page.dart';
 import 'package:kashop/service_locator.dart';
 
 class HomePage extends StatefulWidget {
@@ -34,12 +36,25 @@ class _HomePageState extends State<HomePage> {
         child: CustomScrollView(
           slivers: [
             SliverAppBar(
-              pinned: true,
-              elevation: 0,
-              collapsedHeight: 100,
-              backgroundColor: Colors.white,
-              flexibleSpace: SearchField(),
-            ),
+                    pinned: true,
+                    elevation: 0,
+                    collapsedHeight: 100,
+                    backgroundColor: Colors.white,
+                    flexibleSpace: SearchField(
+                      onSearch: (query) {
+                        if (query.isEmpty) return;
+                        Navigator.push(
+                          context,
+                          MaterialPageRoute(
+                            builder: (_) => BlocProvider(
+                              create: (_) => sl<ProductSearchCubit>()..search(query),
+                              child: const ProductsSearchPage(),
+                            ),
+                          ),
+                        );
+                      },
+                    ),
+                  ),
 
             SliverToBoxAdapter(
               child: Column(

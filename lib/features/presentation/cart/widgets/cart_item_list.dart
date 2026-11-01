@@ -5,7 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_btn.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/features/data/repository/checkout/stripe_payment_service.dart';
+import 'package:kashop/features/data/source/payment_luncher_service.dart';
+import 'package:kashop/features/domain/entities/payment_method.dart';
 import 'package:kashop/features/presentation/cart/bloc/getcart/getcart_cubit.dart';
+import 'package:kashop/features/presentation/checkout/bloc/checkout/checkout_cubit.dart';
+import 'package:kashop/features/presentation/checkout/pages/widgets/payment_method.dart';
+import 'package:kashop/service_locator.dart';
 
 class CartItemList extends StatefulWidget {
   const CartItemList({super.key});
@@ -15,6 +21,72 @@ class CartItemList extends StatefulWidget {
 }
 
 class _CartItemListState extends State<CartItemList> {
+  PaymentMethod _selectedPayment = PaymentMethod.cash;
+
+  final _streetController = TextEditingController();
+  final _cityController = TextEditingController();
+
+  @override
+  void dispose() {
+    _streetController.dispose();
+    _cityController.dispose();
+    super.dispose();
+  }
+
+  void _onCheckout(BuildContext context) {
+    final street = _streetController.text.trim();
+    final city = _cityController.text.trim();
+
+    if (street.isEmpty || city.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('رجاءً أدخل الشارع والمدينة.')),
+      );
+      return;
+    }
+
+    context.read<CheckoutCubit>().checkout(
+          street: street,
+          city: city,
+          paymentMethod: _selectedPayment,
+        );
+  }
+
+    
+Future<void> _handleCheckoutSuccess(
+  BuildContext context,
+  CheckoutSuccess state,
+) async {
+  final messenger = ScaffoldMessenger.of(context);
+  final cubit = context.read<CheckoutCubit>();
+
+  // كاش: الطلب انعمل، ما في دفع إلكتروني
+  if (state.paymentMethod == PaymentMethod.cash) {
+    messenger.showSnackBar(
+      const SnackBar(content: Text('تم تأكيد طلبك، الدفع عند الاستلام.')),
+    );
+    cubit.resetIdempotencyKey();
+    return;
+  }
+
+  // فيزا: لازم يرجع stripeUrl
+  final stripeUrl = state.checkout.stripeUrl;
+  if (stripeUrl == null || stripeUrl.isEmpty) {
+    messenger.showSnackBar(
+      const SnackBar(content: Text('ما وصلنا رابط الدفع من السيرفر.')),
+    );
+    return;
+  }
+
+  final result = await sl<PaymentLauncherService>().openCheckout(stripeUrl);
+
+  result.fold(
+    (failure) => messenger.showSnackBar(
+      SnackBar(content: Text(failure.message)),
+    ),
+    (_) => cubit.resetIdempotencyKey(),
+  );
+}
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.of(context).size;
@@ -272,13 +344,62 @@ class _CartItemListState extends State<CartItemList> {
                     ],
                   ),
                   SizedBox(height: size.height * 0.04),
-                  CustomBtn(
-                    fontSize: 20,
-                    borderRadius: 30,
-                    width: 350,
-                    text: "Checkout",
-                    color: AppColors.fourthColor,
-                    icon: CupertinoIcons.arrow_right,
+
+                  // عنوان التوصيل
+                  TextField(
+                    controller: _streetController,
+                    decoration: const InputDecoration(labelText: 'Street'),
+                  ),
+                  const SizedBox(height: 12),
+                  TextField(
+                    controller: _cityController,
+                    decoration: const InputDecoration(labelText: 'City'),
+                  ),
+                  SizedBox(height: size.height * 0.03),
+
+                  // طريقة الدفع
+                  PaymentMethodSelector(
+                    selected: _selectedPayment,
+                    onChanged: (method) {
+                      setState(() => _selectedPayment = method);
+                    },
+                  ),
+
+                  SizedBox(height: size.height * 0.04),
+
+                  // زر Checkout
+                  BlocConsumer<CheckoutCubit, CheckoutState>(
+                    listener: (context, state) {
+                      if (state is CheckoutError) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(state.message)),
+                        );
+                      }
+
+                      if (state is CheckoutSuccess) {
+                        _handleCheckoutSuccess(context, state);
+                        
+                      }
+                    },
+                    builder: (context, state) {
+                      if (state is CheckoutLoading) {
+                        return const Center(
+                          child: CircularProgressIndicator(),
+                        );
+                      }
+
+                      return GestureDetector(
+                        onTap: () => _onCheckout(context),
+                        child: CustomBtn(
+                          fontSize: 20,
+                          borderRadius: 30,
+                          width: 350,
+                          text: "Checkout",
+                          color: AppColors.fourthColor,
+                          icon: CupertinoIcons.arrow_right,
+                        ),
+                      );
+                    },
                   ),
                 ],
               );
