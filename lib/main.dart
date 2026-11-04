@@ -2,6 +2,7 @@ import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:kashop/common/button/button_cubit.dart';
 import 'package:kashop/core/helper_function/shared_prefs.dart';
 import 'package:kashop/core/navigation/app_navigator.dart';
@@ -29,6 +30,7 @@ void main() async{
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await LocalNotificationService.instance.init();
   await SharedPrefsHelper.instance.init();
+  await dotenv.load(fileName: '.env');
   runApp(const MyApp());
 }
 
