@@ -1,8 +1,6 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
-import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/features/presentation/cart/bloc/add_to_cart/add_to_cart_cubit.dart';
 import 'package:kashop/features/presentation/cart/widgets/add_to_cart_bulder.dart';
 import 'package:kashop/features/presentation/category/bloc/category_cubit.dart';

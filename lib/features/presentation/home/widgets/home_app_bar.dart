@@ -1,9 +1,17 @@
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
+import 'package:kashop/core/constants/api_urls.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/errors/server_exception.dart';
+import 'package:kashop/core/helper_function/shared_prefs.dart';
+import 'package:kashop/features/data/source/fcm_service.dart';
+import 'package:kashop/features/data/source/local_notification_service.dart';
 import 'package:kashop/features/data/source/locatoion_service.dart';
+import 'package:kashop/features/data/source/notification_hub_service.dart';
+import 'package:kashop/features/presentation/notification/bloc/get_notification_cubit.dart';
+import 'package:kashop/features/presentation/notification/widgets/notification_badge.dart';
 
 class HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
   const HomeAppBar({super.key});
@@ -17,6 +25,7 @@ class HomeAppBar extends StatefulWidget implements PreferredSizeWidget {
 
 class _HomeAppBarState extends State<HomeAppBar> {
   final _locationService = const LocationService();
+  NotificationHubService? hub;
 
   String? _address;
   bool _isLoading = false;
@@ -25,6 +34,49 @@ class _HomeAppBarState extends State<HomeAppBar> {
   void initState() {
     super.initState();
     _fetchLocation();
+    _startNotifications();
+  }
+
+  Future<void> _startNotifications() async {
+    final cubit = context.read<NotificationsCubit>();
+
+    cubit.getNotifications();
+
+    try {
+      await FcmService.instance.init(
+        deviceTokenUrl: ApiUrls.deviceTokens,
+        onMessage: cubit.refresh,
+      );
+    } catch (e) {
+      debugPrint('FCM init error: $e');
+    }
+
+    hub = NotificationHubService(
+      hubUrl: ApiUrls.notificationHub,
+      getToken: () async {
+        return SharedPrefsHelper.instance.getString('token');
+      },
+      onNotification: (n) {
+        cubit.addIncoming(n);
+        LocalNotificationService.instance.show(
+          id: n.id,
+          title: n.title,
+          body: n.message,
+        );
+      },
+      onFallbackRefresh: cubit.refresh,
+    );
+    try {
+      await hub!.connect();
+    } catch (e) {
+      debugPrint('SIGNALR start error: $e');
+    }
+  }
+
+  @override
+  void dispose() {
+    hub?.disconnect();
+    super.dispose();
   }
 
   Future<void> _fetchLocation() async {
@@ -35,9 +87,9 @@ class _HomeAppBarState extends State<HomeAppBar> {
       final position = await _locationService.getCurrentPosition();
       final address = await _locationService.getAddressFromPosition(position);
 
-          debugPrint('Latitude: ${position.latitude}');
-          debugPrint('Longitude: ${position.longitude}');
-          debugPrint('Address: $address');
+      debugPrint('Latitude: ${position.latitude}');
+      debugPrint('Longitude: ${position.longitude}');
+      debugPrint('Address: $address');
 
       if (!mounted) return;
       setState(() => _address = address);
@@ -54,9 +106,9 @@ class _HomeAppBarState extends State<HomeAppBar> {
 
   void _showMessage(String message) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(content: Text(message)),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
@@ -82,10 +134,10 @@ class _HomeAppBarState extends State<HomeAppBar> {
           ),
         ],
       ),
-      actions:  [
+      actions: [
         Padding(
           padding: EdgeInsets.only(right: 20, left: 8),
-          child: Icon(CupertinoIcons.bell, color: AppColors.textColor),
+          child: NotificationBadge(),
         ),
       ],
     );
@@ -130,10 +182,7 @@ class _LocationRow extends StatelessWidget {
               _label,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                color: AppColors.textColor,
-                fontSize: 12,
-              ),
+              style: TextStyle(color: AppColors.textColor, fontSize: 12),
             ),
           ),
         ],

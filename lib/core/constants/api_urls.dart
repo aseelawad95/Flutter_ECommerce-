@@ -1,5 +1,7 @@
 class ApiUrls {
-  static const baseURL = 'https://kashopk-proj.runasp.net/api/';
+  //http://kashopapiaseel.runasp.net/
+  //https://kashopk-proj.runasp.net/api/
+  static const baseURL = 'https://kashopapiaseel.runasp.net/api/';
   static const register = '${baseURL}Account/register';
   static const userProfile = '${baseURL}users/profile';
   static const login = '${baseURL}Account/login';
@@ -10,7 +12,10 @@ class ApiUrls {
   static const orders = '${baseURL}Orders';
   static const user = '${baseURL}admin/Users';
   static const checkouts = '${baseURL}Checkouts';
-  
+  static const String notifications = '${baseURL}Notifications';
+  static const String deviceTokens = '${baseURL}Notifications/device-token';
+  static const String notificationHub =
+    'https://kashopapiaseel.runasp.net/hubs/notifications';
   static String userByUserId(String userId) => '$user/$userId';
   static const editUser = '${baseURL}admin/edit-user';
   static String editUserByUserId(String userId) => '$editUser/$userId';

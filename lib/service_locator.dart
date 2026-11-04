@@ -6,6 +6,7 @@ import 'package:kashop/features/data/repository/category/category_repo_impl.dart
 import 'package:kashop/features/data/repository/checkout/checkout_repo_impl.dart';
 import 'package:kashop/features/data/repository/checkout/stripe_payment_service.dart';
 import 'package:kashop/features/data/repository/favorite/favorite_repo_impl.dart';
+import 'package:kashop/features/data/repository/notification/notification_repo_impl.dart';
 import 'package:kashop/features/data/repository/order/order_repo_impl.dart';
 import 'package:kashop/features/data/repository/product/product_repo_imp.dart';
 import 'package:kashop/features/data/repository/profile/profile_repo_impl.dart';
@@ -14,6 +15,7 @@ import 'package:kashop/features/data/source/cart_api_service.dart';
 import 'package:kashop/features/data/source/category_api_service.dart';
 import 'package:kashop/features/data/source/checkout_api_service.dart';
 import 'package:kashop/features/data/source/favorite_api_service.dart';
+import 'package:kashop/features/data/source/notification_api_service.dart';
 import 'package:kashop/features/data/source/order_api_service.dart';
 import 'package:kashop/features/data/source/payment_luncher_service.dart';
 import 'package:kashop/features/data/source/product_api_service.dart';
@@ -23,6 +25,7 @@ import 'package:kashop/features/domain/repository/cart/cart_repo.dart';
 import 'package:kashop/features/domain/repository/category/category_repo.dart';
 import 'package:kashop/features/domain/repository/checkout/checkout_repo.dart';
 import 'package:kashop/features/domain/repository/favorite/favorite_repo.dart';
+import 'package:kashop/features/domain/repository/notifiction/notification_repo.dart';
 import 'package:kashop/features/domain/repository/order/order_repo.dart';
 import 'package:kashop/features/domain/repository/product/product_repo.dart';
 import 'package:kashop/features/domain/repository/profile/profile_repo.dart';
@@ -34,6 +37,7 @@ import 'package:kashop/features/domain/usecases/category/category_usecase.dart';
 import 'package:kashop/features/domain/usecases/checkout/checkout_usecase.dart';
 import 'package:kashop/features/domain/usecases/favorite/add_favorite_usecase.dart';
 import 'package:kashop/features/domain/usecases/favorite/get_favorite_usecase.dart';
+import 'package:kashop/features/domain/usecases/notification/get_notification_usecase.dart';
 import 'package:kashop/features/domain/usecases/order/order_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_details_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_usecase.dart';
@@ -45,6 +49,7 @@ import 'package:kashop/features/presentation/cart/bloc/getcart/getcart_cubit.dar
 import 'package:kashop/features/presentation/category/bloc/category_cubit.dart';
 import 'package:kashop/features/presentation/favorite/bloc/getFavoriteUser/get_favorite_user_cubit.dart';
 import 'package:kashop/features/presentation/favorite/bloc/toggleFavorite/toggle_favorite_cubit.dart';
+import 'package:kashop/features/presentation/notification/bloc/get_notification_cubit.dart';
 import 'package:kashop/features/presentation/order/bloc/get_orders_cubit.dart';
 import 'package:kashop/features/presentation/product/bloc/product/products_cubit.dart';
 import 'package:kashop/features/presentation/product/bloc/productDetails/product_details_cubit.dart';
@@ -89,6 +94,7 @@ void setupServiceLocator() {
     sl.registerSingleton<CheckoutApiService>(CheckoutApiServiceImp());
 
    sl.registerLazySingleton<StripePaymentService>(() => const StripePaymentService());
+   sl.registerSingleton<NotificationApiService>(NotificationApiServiceImp());
 
    sl.registerLazySingleton<PaymentLauncherService>(
   () => const PaymentLauncherService(),
@@ -126,6 +132,7 @@ void setupServiceLocator() {
 
   sl.registerSingleton<CheckoutRepository>(CheckoutRepositoryImpl(sl()));
 
+sl.registerSingleton<NotificationRepository>( NotificationRepositoryImpl(sl<NotificationApiService>()),);
 
 
 
@@ -175,6 +182,7 @@ void setupServiceLocator() {
   sl.registerSingleton<CheckoutUseCase>(CheckoutUseCase());
   sl.registerSingleton<SearchProductsUseCase>(SearchProductsUseCase());
 
+  sl.registerSingleton<GetNotificationsUseCase>(GetNotificationsUseCase());
 
 
   // Cubits
@@ -201,4 +209,6 @@ void setupServiceLocator() {
     sl.registerFactory<ToggleFavoriteCubit>(() => ToggleFavoriteCubit(sl<ToggleFavoriteUseCase>()));
 
     sl.registerFactory<ProductSearchCubit>(() => ProductSearchCubit(sl<SearchProductsUseCase>()));
+
+    sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl<GetNotificationsUseCase>()));
 }
