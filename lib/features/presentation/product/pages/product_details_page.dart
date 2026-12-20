@@ -29,6 +29,8 @@ class _ProductDetailsView extends StatelessWidget {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
+            backgroundColor: Colors.white,
+
       appBar: AppBar(
         backgroundColor: Colors.white,
         leading: GestureDetector(

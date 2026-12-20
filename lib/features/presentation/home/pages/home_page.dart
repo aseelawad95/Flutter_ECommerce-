@@ -28,6 +28,7 @@ class _HomePageState extends State<HomePage> {
     final size = MediaQuery.of(context).size;
 
     return Scaffold(
+      backgroundColor: Colors.white,
      appBar: const HomeAppBar(),
       body: Padding(
         padding: const EdgeInsets.only(top: 15, left: 16, right: 16),

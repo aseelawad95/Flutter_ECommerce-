@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/helper_function/token_helper.dart';
 import 'package:kashop/features/data/models/profile_model.dart';
 import 'package:kashop/features/presentation/favorite/pages/favorite_page.dart';
@@ -73,7 +72,8 @@ class _ProfilePageState extends State<ProfilePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppColors.thirdColor,
+      backgroundColor: Colors.white.withOpacity(0.5),
+
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.symmetric(
@@ -113,7 +113,7 @@ class _ProfilePageState extends State<ProfilePage> {
                       );
                     },
                   );
-                }
+                },
               ),
             ),
             const SizedBox(height: Spacing.md),
@@ -122,7 +122,7 @@ class _ProfilePageState extends State<ProfilePage> {
               onChanged: (value) => setState(() => _isAccountActive = value),
             ),
             const SizedBox(height: Spacing.md),
-             MenuCard(
+            MenuCard(
               onTap: () {
                 // Navigate to the Saved Favorites page
                 Navigator.push(
