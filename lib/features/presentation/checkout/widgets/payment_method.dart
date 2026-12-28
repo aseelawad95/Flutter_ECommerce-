@@ -2,6 +2,7 @@ import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/domain/entities/payment_method.dart';
 
 extension PaymentMethodUi on PaymentMethod {
@@ -35,8 +36,9 @@ class PaymentMethodSelector extends StatelessWidget {
           text: "Payment method",
           color: AppColors.textColor,
           fontWeight: FontWeight.bold,
+          fontSize: context.sp(14),
         ),
-        const SizedBox(height: 12),
+        SizedBox(height: context.h(12)),
         Row(
           children: [
             for (final method in PaymentMethod.values)
@@ -73,12 +75,12 @@ class _PaymentOption extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        margin: const EdgeInsets.symmetric(horizontal: 4),
-        padding: const EdgeInsets.symmetric(vertical: 14),
+        margin: EdgeInsets.symmetric(horizontal: context.xs),
+        padding: EdgeInsets.symmetric(vertical: context.h(14)),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(14),
+          borderRadius: BorderRadius.circular(context.fieldRadius),
           color: isSelected
-              ? AppColors.primaryColor.withOpacity(0.08)
+              ? AppColors.primaryColor.withValues(alpha: 0.08)
               : Colors.white,
           border: Border.all(
             color: isSelected ? AppColors.primaryColor : Colors.grey.shade300,
@@ -88,12 +90,13 @@ class _PaymentOption extends StatelessWidget {
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(method.icon, color: color),
-            const SizedBox(width: 8),
+            Icon(method.icon, color: color, size: context.r(24)),
+            SizedBox(width: context.sm),
             CustomText(
               text: method.label,
               color: color,
               fontWeight: FontWeight.bold,
+              fontSize: context.sp(14),
             ),
           ],
         ),

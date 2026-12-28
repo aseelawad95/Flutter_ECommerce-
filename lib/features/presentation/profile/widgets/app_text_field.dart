@@ -1,9 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:kashop/core/constants/app_colors.dart';
-import 'package:kashop/features/presentation/profile/pages/profile_page.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 
 class AppTextField extends StatelessWidget {
-  const AppTextField({super.key, 
+  const AppTextField({
+    super.key,
     required this.controller,
     this.keyboardType,
   });
@@ -16,16 +17,19 @@ class AppTextField extends StatelessWidget {
     return TextField(
       controller: controller,
       keyboardType: keyboardType,
-      style: TextStyle(fontSize: 14, color: AppColors.primaryText),
+      style: TextStyle(
+        fontSize: context.sp(14),
+        color: AppColors.primaryText,
+      ),
       decoration: InputDecoration(
         filled: true,
         fillColor: AppColors.textFieldColor,
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: Spacing.md,
-          vertical: 14,
+        contentPadding: EdgeInsets.symmetric(
+          horizontal: context.md,
+          vertical: context.h(14),
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(RadiusOption.field),
+          borderRadius: BorderRadius.circular(context.fieldRadius),
           borderSide: BorderSide.none,
         ),
       ),

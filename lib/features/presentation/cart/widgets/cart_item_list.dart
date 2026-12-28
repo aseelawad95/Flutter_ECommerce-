@@ -5,12 +5,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_btn.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
-import 'package:kashop/features/data/repository/checkout/stripe_payment_service.dart';
+import 'package:kashop/core/helper_function/message_extension.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/data/source/payment_luncher_service.dart';
 import 'package:kashop/features/domain/entities/payment_method.dart';
 import 'package:kashop/features/presentation/cart/bloc/getcart/getcart_cubit.dart';
 import 'package:kashop/features/presentation/checkout/bloc/checkout/checkout_cubit.dart';
-import 'package:kashop/features/presentation/checkout/pages/widgets/payment_method.dart';
+import 'package:kashop/features/presentation/checkout/widgets/payment_method.dart';
 import 'package:kashop/service_locator.dart';
 
 class CartItemList extends StatefulWidget {
@@ -33,14 +34,12 @@ class _CartItemListState extends State<CartItemList> {
     super.dispose();
   }
 
-  void _onCheckout(BuildContext context) {
+  void _onCheckout() {
     final street = _streetController.text.trim();
     final city = _cityController.text.trim();
 
     if (street.isEmpty || city.isEmpty) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('رجاءً أدخل الشارع والمدينة.')),
-      );
+      context.showMessage('Please enter your street and city.');
       return;
     }
 
@@ -51,45 +50,36 @@ class _CartItemListState extends State<CartItemList> {
         );
   }
 
-    
-Future<void> _handleCheckoutSuccess(
-  BuildContext context,
-  CheckoutSuccess state,
-) async {
-  final messenger = ScaffoldMessenger.of(context);
-  final cubit = context.read<CheckoutCubit>();
+  Future<void> _handleCheckoutSuccess(CheckoutSuccess state) async {
+    final checkoutCubit = context.read<CheckoutCubit>();
 
-  // كاش: الطلب انعمل، ما في دفع إلكتروني
-  if (state.paymentMethod == PaymentMethod.cash) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('تم تأكيد طلبك، الدفع عند الاستلام.')),
+    // كاش: الطلب انعمل، ما في دفع إلكتروني
+    if (state.paymentMethod == PaymentMethod.cash) {
+      context.showMessage('Order confirmed. Pay on delivery.');
+      checkoutCubit.resetIdempotencyKey();
+      context.read<GetcartCubit>().getCarts();
+      return;
+    }
+
+    // فيزا: لازم يرجع stripeUrl
+    final stripeUrl = state.checkout.stripeUrl;
+    if (stripeUrl == null || stripeUrl.isEmpty) {
+      context.showMessage('No payment link received from the server.');
+      return;
+    }
+
+    final result = await sl<PaymentLauncherService>().openCheckout(stripeUrl);
+
+    result.fold(
+      (failure) {
+        if (mounted) context.showMessage(failure.message);
+      },
+      (_) => checkoutCubit.resetIdempotencyKey(),
     );
-    cubit.resetIdempotencyKey();
-    return;
   }
-
-  // فيزا: لازم يرجع stripeUrl
-  final stripeUrl = state.checkout.stripeUrl;
-  if (stripeUrl == null || stripeUrl.isEmpty) {
-    messenger.showSnackBar(
-      const SnackBar(content: Text('ما وصلنا رابط الدفع من السيرفر.')),
-    );
-    return;
-  }
-
-  final result = await sl<PaymentLauncherService>().openCheckout(stripeUrl);
-
-  result.fold(
-    (failure) => messenger.showSnackBar(
-      SnackBar(content: Text(failure.message)),
-    ),
-    (_) => cubit.resetIdempotencyKey(),
-  );
-}
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return BlocBuilder<GetcartCubit, GetcartState>(
       builder: (context, state) {
         if (state is CartsLoading) {
@@ -97,317 +87,298 @@ Future<void> _handleCheckoutSuccess(
         }
 
         if (state is CartsError) {
-          print(state.message);
-          return Text(state.message);
-        }
-
-        if (state is CartsLoaded) {
-          final cartItems = state.carts;
-
-          double subTotal =
-              cartItems.fold(0.0, (sum, item) => sum + item.subTotal);
-          double total = subTotal;
-
-          return StatefulBuilder(
-            builder: (context, setState) {
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const CustomText(
-                    text: "Your Cart",
-                    color: Colors.black,
-                    fontWeight: FontWeight.bold,
-                    fontSize: 20,
-                  ),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CustomText(
-                        text: "${cartItems.length} items selected",
-                        color: Colors.black,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 15,
-                      ),
-                      const CustomText(
-                        text: "Clear All",
-                        color: Colors.red,
-                        fontWeight: FontWeight.w400,
-                        fontSize: 15,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: size.height * 0.03),
-
-                  ListView.separated(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: cartItems.length,
-                    separatorBuilder: (_, _) =>
-                        SizedBox(height: size.height * 0.02),
-                    itemBuilder: (context, index) {
-                      final item = cartItems[index];
-                      return Card(
-                        child: Row(
-                          children: [
-                            ClipRRect(
-                              borderRadius: BorderRadius.circular(10),
-                              child: CachedNetworkImage(
-                                imageUrl: item.productImage,
-                                fit: BoxFit.fill,
-                                width: 100,
-                                height: 120,
-                                placeholder: (context, url) => Container(
-                                  width: 100,
-                                  height: 120,
-                                  color: Colors.grey[200],
-                                  child: const Center(
-                                    child: CircularProgressIndicator(
-                                        strokeWidth: 2),
-                                  ),
-                                ),
-                                errorWidget: (context, url, error) =>
-                                    Image.asset(
-                                  "assets/home/heter.jpg",
-                                  width: 100,
-                                  height: 120,
-                                  fit: BoxFit.fill,
-                                ),
-                              ),
-                            ),
-                            Expanded(
-                              child: Padding(
-                                padding: const EdgeInsets.all(8.0),
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        Expanded(
-                                          child: CustomText(
-                                            text: item.productName,
-                                          ),
-                                        ),
-                                        const Icon(CupertinoIcons.trash),
-                                      ],
-                                    ),
-                                    if (item.discount > 0)
-                                      CustomText(
-                                        text: "Discount: ${item.discount}%",
-                                        color: Colors.red,
-                                      ),
-                                    SizedBox(height: size.height * 0.03),
-                                    Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
-                                      children: [
-                                        CustomText(
-                                          text:
-                                              "\$${item.subTotal.toStringAsFixed(2)}",
-                                          color: AppColors.primaryColor,
-                                          fontWeight: FontWeight.bold,
-                                        ),
-                                        Container(
-                                          width: 118,
-                                          height: 40,
-                                          decoration: BoxDecoration(
-                                            borderRadius:
-                                                BorderRadius.circular(50),
-                                            color: AppColors.secondaryColor
-                                                .withOpacity(0.2),
-                                          ),
-                                          child: Row(
-                                            mainAxisAlignment:
-                                                MainAxisAlignment.spaceAround,
-                                            children: [
-                                              GestureDetector(
-                                                onTap: () {
-                                                  setState(() {
-                                                    item.count++;
-                                                    item.subTotal =
-                                                        item.price * item.count;
-                                                    subTotal = cartItems.fold(
-                                                        0.0,
-                                                        (sum, i) =>
-                                                            sum + i.subTotal);
-                                                    total = subTotal;
-                                                  });
-                                                },
-                                                child: const Icon(
-                                                    CupertinoIcons.add),
-                                              ),
-                                              CustomText(
-                                                text: "${item.count}",
-                                                color: Colors.black,
-                                                fontWeight: FontWeight.bold,
-                                              ),
-                                              GestureDetector(
-                                                onTap: () {
-                                                  setState(() {
-                                                    if (item.count > 1) {
-                                                      item.count--;
-                                                      item.subTotal =
-                                                          item.price *
-                                                              item.count;
-                                                      subTotal = cartItems.fold(
-                                                          0.0,
-                                                          (sum, i) =>
-                                                              sum + i.subTotal);
-                                                      total = subTotal;
-                                                    }
-                                                  });
-                                                },
-                                                child: const Icon(
-                                                    CupertinoIcons.minus),
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                      ],
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            )
-                          ],
-                        ),
-                      );
-                    },
-                  ),
-
-                  SizedBox(height: size.height * 0.06),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CustomText(
-                        text: "Subtotal",
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      CustomText(
-                        text: "\$${subTotal.toStringAsFixed(2)}",
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: size.height * 0.04),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CustomText(
-                        text: "Shipping",
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      CustomText(
-                        text: "Calculated at next step",
-                        color: AppColors.secondaryText,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: size.height * 0.01),
-                  const Divider(),
-                  SizedBox(height: size.height * 0.01),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const CustomText(
-                        text: "Total",
-                        color: Colors.black,
-                        fontWeight: FontWeight.bold,
-                        fontSize: 20,
-                      ),
-                      CustomText(
-                        text: "\$${total.toStringAsFixed(2)}",
-                        color: AppColors.primaryColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: size.height * 0.04),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      CustomText(
-                        text: "Promo code",
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                      CustomText(
-                        text: "Apply",
-                        color: AppColors.primaryColor,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ],
-                  ),
-                  SizedBox(height: size.height * 0.04),
-
-                  // عنوان التوصيل
-                  TextField(
-                    controller: _streetController,
-                    decoration: const InputDecoration(labelText: 'Street'),
-                  ),
-                  const SizedBox(height: 12),
-                  TextField(
-                    controller: _cityController,
-                    decoration: const InputDecoration(labelText: 'City'),
-                  ),
-                  SizedBox(height: size.height * 0.03),
-
-                  // طريقة الدفع
-                  PaymentMethodSelector(
-                    selected: _selectedPayment,
-                    onChanged: (method) {
-                      setState(() => _selectedPayment = method);
-                    },
-                  ),
-
-                  SizedBox(height: size.height * 0.04),
-
-                  // زر Checkout
-                  BlocConsumer<CheckoutCubit, CheckoutState>(
-                    listener: (context, state) {
-                      if (state is CheckoutError) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          SnackBar(content: Text(state.message)),
-                        );
-                      }
-
-                      if (state is CheckoutSuccess) {
-                        _handleCheckoutSuccess(context, state);
-                        
-                      }
-                    },
-                    builder: (context, state) {
-                      if (state is CheckoutLoading) {
-                        return const Center(
-                          child: CircularProgressIndicator(),
-                        );
-                      }
-
-                      return GestureDetector(
-                        onTap: () => _onCheckout(context),
-                        child: CustomBtn(
-                          fontSize: 20,
-                          borderRadius: 30,
-                          width: 350,
-                          text: "Checkout",
-                          color: AppColors.fourthColor,
-                          icon: CupertinoIcons.arrow_right,
-                        ),
-                      );
-                    },
-                  ),
-                ],
-              );
-            },
+          return Center(
+            child: CustomText(text: state.message, fontSize: context.sp(14)),
           );
         }
 
-        return const SizedBox();
+        if (state is! CartsLoaded) return const SizedBox.shrink();
+
+        final cartItems = state.carts;
+
+        if (cartItems.isEmpty) {
+          return Center(
+            child: CustomText(
+              text: "Your cart is empty",
+              fontSize: context.sp(16),
+            ),
+          );
+        }
+
+        final double subTotal =
+            cartItems.fold(0.0, (sum, item) => sum + item.subTotal);
+
+        return Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            CustomText(
+              text: "Your Cart",
+              color: Colors.black,
+              fontWeight: FontWeight.bold,
+              fontSize: context.sp(20),
+            ),
+            _row(
+              context,
+              label: "${cartItems.length} items selected",
+              value: "Clear All",
+              valueColor: Colors.red,
+            ),
+            SizedBox(height: context.lg),
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: cartItems.length,
+              separatorBuilder: (_, _) => SizedBox(height: context.md),
+              itemBuilder: (context, index) {
+                final item = cartItems[index];
+
+                return Card(
+                  child: Row(
+                    children: [
+                      _productImage(context, item.productImage),
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.all(context.sm),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: CustomText(
+                                      text: item.productName,
+                                      fontSize: context.sp(14),
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                  ),
+                                  Icon(CupertinoIcons.trash,
+                                      size: context.r(22)),
+                                ],
+                              ),
+                              if (item.discount > 0)
+                                CustomText(
+                                  text: "Discount: ${item.discount}%",
+                                  color: Colors.red,
+                                  fontSize: context.sp(13),
+                                ),
+                              SizedBox(height: context.lg),
+                              Row(
+                                children: [
+                                  Expanded(
+                                    child: CustomText(
+                                      text:
+                                          "\$${item.subTotal.toStringAsFixed(2)}",
+                                      color: AppColors.primaryColor,
+                                      fontWeight: FontWeight.bold,
+                                      fontSize: context.sp(14),
+                                    ),
+                                  ),
+                                  _quantityControl(
+                                    context,
+                                    count: item.count,
+                                    onAdd: () => setState(() {
+                                      item.count++;
+                                      item.subTotal = item.price * item.count;
+                                    }),
+                                    onRemove: () {
+                                      if (item.count <= 1) return;
+                                      setState(() {
+                                        item.count--;
+                                        item.subTotal =
+                                            item.price * item.count;
+                                      });
+                                    },
+                                  ),
+                                ],
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                );
+              },
+            ),
+            SizedBox(height: context.xl),
+            _row(
+              context,
+              label: "Subtotal",
+              value: "\$${subTotal.toStringAsFixed(2)}",
+            ),
+            SizedBox(height: context.lg),
+            _row(
+              context,
+              label: "Shipping",
+              value: "Calculated at next step",
+              valueColor: AppColors.secondaryText,
+            ),
+            SizedBox(height: context.sm),
+            const Divider(),
+            SizedBox(height: context.sm),
+            _row(
+              context,
+              label: "Total",
+              value: "\$${subTotal.toStringAsFixed(2)}",
+              valueColor: AppColors.primaryColor,
+              fontSize: context.sp(20),
+            ),
+            SizedBox(height: context.lg),
+            _row(
+              context,
+              label: "Promo code",
+              value: "Apply",
+              valueColor: AppColors.primaryColor,
+            ),
+            SizedBox(height: context.lg),
+
+            _addressField(context, _streetController, 'Street'),
+            SizedBox(height: context.md),
+            _addressField(context, _cityController, 'City'),
+            SizedBox(height: context.lg),
+
+            PaymentMethodSelector(
+              selected: _selectedPayment,
+              onChanged: (method) {
+                setState(() => _selectedPayment = method);
+              },
+            ),
+            SizedBox(height: context.xl),
+
+            _checkoutButton(),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _productImage(BuildContext context, String url) {
+    final width = context.w(100);
+    final height = context.w(120);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(context.r(10)),
+      child: CachedNetworkImage(
+        imageUrl: url,
+        width: width,
+        height: height,
+        fit: BoxFit.cover,
+        placeholder: (_, _) => Container(
+          width: width,
+          height: height,
+          color: Colors.grey[200],
+          child: const Center(
+            child: CircularProgressIndicator(strokeWidth: 2),
+          ),
+        ),
+        errorWidget: (_, _, _) => Image.asset(
+          "assets/home/heter.jpg",
+          width: width,
+          height: height,
+          fit: BoxFit.cover,
+        ),
+      ),
+    );
+  }
+
+  Widget _quantityControl(
+    BuildContext context, {
+    required int count,
+    required VoidCallback onAdd,
+    required VoidCallback onRemove,
+  }) {
+    return Container(
+      width: context.w(110),
+      height: context.w(40),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(context.r(50)),
+        color: AppColors.secondaryColor.withValues(alpha: 0.2),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceAround,
+        children: [
+          GestureDetector(
+            onTap: onAdd,
+            child: Icon(CupertinoIcons.add, size: context.r(22)),
+          ),
+          CustomText(
+            text: "$count",
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+            fontSize: context.sp(14),
+          ),
+          GestureDetector(
+            onTap: onRemove,
+            child: Icon(CupertinoIcons.minus, size: context.r(22)),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(
+    BuildContext context, {
+    required String label,
+    required String value,
+    Color? valueColor,
+    double? fontSize,
+  }) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+      children: [
+        CustomText(
+          text: label,
+          color: AppColors.textColor,
+          fontWeight: FontWeight.bold,
+          fontSize: fontSize ?? context.sp(14),
+        ),
+        CustomText(
+          text: value,
+          color: valueColor ?? Colors.black,
+          fontWeight: FontWeight.bold,
+          fontSize: fontSize ?? context.sp(14),
+        ),
+      ],
+    );
+  }
+
+  Widget _addressField(
+    BuildContext context,
+    TextEditingController controller,
+    String label,
+  ) {
+    return TextField(
+      controller: controller,
+      style: TextStyle(fontSize: context.sp(14)),
+      decoration: InputDecoration(labelText: label),
+    );
+  }
+
+  Widget _checkoutButton() {
+    return BlocConsumer<CheckoutCubit, CheckoutState>(
+      listener: (context, state) {
+        if (state is CheckoutError) context.showMessage(state.message);
+        if (state is CheckoutSuccess) _handleCheckoutSuccess(state);
+      },
+      builder: (context, state) {
+        if (state is CheckoutLoading) {
+          return const Center(child: CircularProgressIndicator());
+        }
+
+        return Center(
+          child: GestureDetector(
+            onTap: _onCheckout,
+            child: CustomBtn(
+              fontSize: context.sp(20),
+              borderRadius: context.buttonRadius,
+              width: context.w(350),
+              text: "Checkout",
+              color: AppColors.fourthColor,
+              icon: CupertinoIcons.arrow_right,
+            ),
+          ),
+        );
       },
     );
   }

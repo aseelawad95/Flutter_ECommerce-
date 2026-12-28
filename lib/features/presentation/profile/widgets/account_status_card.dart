@@ -1,11 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
-import 'package:kashop/features/presentation/profile/pages/profile_page.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/presentation/profile/widgets/surface_card.dart';
 
 class AccountStatusCard extends StatelessWidget {
-  const AccountStatusCard({super.key, 
+  const AccountStatusCard({
+    super.key,
     required this.isActive,
     required this.onChanged,
   });
@@ -19,32 +20,32 @@ class AccountStatusCard extends StatelessWidget {
       child: Row(
         children: [
           Container(
-            width: 40,
-            height: 40,
+            width: context.w(40),
+            height: context.w(40),
             decoration: BoxDecoration(
-              color: AppColors.secondaryColor.withOpacity(0.15),
+              color: AppColors.secondaryColor.withValues(alpha: 0.15),
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.shield_outlined,
               color: AppColors.primaryColor,
-              size: 20,
+              size: context.r(20),
             ),
           ),
-          const SizedBox(width: Spacing.md),
+          SizedBox(width: context.md),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 CustomText(
                   text: 'Account Status',
-                  fontSize: 14,
+                  fontSize: context.sp(14),
                   fontWeight: FontWeight.w600,
                   color: AppColors.primaryText,
                 ),
                 CustomText(
                   text: isActive ? 'Active' : 'Inactive',
-                  fontSize: 12,
+                  fontSize: context.sp(12),
                   fontWeight: FontWeight.w600,
                   color: AppColors.primaryColor,
                 ),
@@ -54,7 +55,7 @@ class AccountStatusCard extends StatelessWidget {
           Switch(
             value: isActive,
             onChanged: onChanged,
-            activeColor: Colors.white,
+            activeThumbColor: Colors.white,
             activeTrackColor: AppColors.primaryColor,
           ),
         ],

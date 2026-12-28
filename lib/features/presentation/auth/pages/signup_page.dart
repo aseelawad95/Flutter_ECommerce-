@@ -6,6 +6,7 @@ import 'package:kashop/common/widgets/basic_app_button.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/common/widgets/custom_textfield.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/data/models/signup_req_params.dart';
 import 'package:kashop/features/domain/usecases/auth/signup.dart';
 import 'package:kashop/features/presentation/auth/pages/login_page.dart';
@@ -19,159 +20,55 @@ class SignUpPage extends StatefulWidget {
 }
 
 class _SignUpPageState extends State<SignUpPage> {
+  final TextEditingController userNameController = TextEditingController();
   final TextEditingController emailController = TextEditingController();
   final TextEditingController passwordController = TextEditingController();
-    final TextEditingController userNameController = TextEditingController();
 
-
-@override
+  @override
   void dispose() {
+    userNameController.dispose();
     emailController.dispose();
     passwordController.dispose();
-    userNameController.dispose();
     super.dispose();
   }
+
+  void _goToLogin(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const LoginPage()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return Scaffold(
       backgroundColor: Colors.white,
-      appBar: AppBar(
-        scrolledUnderElevation: 0,
-        toolbarHeight: 0,
-        backgroundColor: Colors.white,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
+      body: SafeArea(
         child: BlocProvider(
-          create: (context) => ButtonCubit(),
+          create: (_) => ButtonCubit(),
           child: BlocListener<ButtonCubit, ButtonState>(
             listener: (context, state) {
               if (state is ButtonSuccessState) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (context) => const SignUpPage()),
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text("Account created, please login"),
+                  ),
                 );
+                _goToLogin(context);
               }
               if (state is ButtonFailureState) {
-                var snackBar = SnackBar(content: Text(state.errorMessage));
-                ScaffoldMessenger.of(context).showSnackBar(snackBar);
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(content: Text(state.errorMessage)),
+                );
               }
             },
             child: Center(
-              child: Container(
-                // height: 600,
-                padding: EdgeInsets.all(20),
-                decoration: BoxDecoration(
-                  color: Colors.white,
-                  borderRadius: BorderRadius.circular(20),
-                  boxShadow: [
-                     BoxShadow(
-                      color: Colors.black26,
-                      offset: const Offset(0, 5),
-                      blurRadius: 8,
-                    ),
-                  ],
+              child: SingleChildScrollView(
+                padding: EdgeInsets.symmetric(
+                  horizontal: context.w(20),
+                  vertical: context.h(16),
                 ),
-                child: SingleChildScrollView(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          crossAxisAlignment: CrossAxisAlignment.center,
-                          children: [
-                            Transform.rotate(
-                               angle:
-                                      0.1, 
-                              child: Container(
-                                width: 64,
-                                height: 64,
-                                decoration: BoxDecoration(
-                                  borderRadius: BorderRadius.circular(16),
-                                  color: AppColors.primaryColor,
-                                ),
-                                child: Icon(
-                                  CupertinoIcons.bag_fill,
-                                  color: Colors.white,
-                                  size: 32,
-                                ),
-                              ),
-                            ),
-                          SizedBox(height: size.height * 0.01),
-                              
-                            CustomText(
-                              text: "ShopEase",
-                              color: Colors.black,
-                              fontWeight: FontWeight.bold,
-                              fontSize: 20,
-                            ),
-                            CustomText(
-                              color: AppColors.textColor,
-                              text:
-                                  "Find your favorites and enjoy a \n seamless shopping experience.",
-                            ),
-                          ],
-                        ),
-                      ),
-                       SizedBox(height: size.height * 0.04),
-                      CustomText(
-                        text: "User Name",
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      SizedBox(height: size.height * 0.001),
-                      CustomTextField(
-                        icon: CupertinoIcons.person,
-                        controller: userNameController,
-                        isPassword: false,
-                      ),
-                      SizedBox(height: size.height * 0.02),
-                      CustomText(
-                        text: "Email Address",
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                      SizedBox(height: size.height * 0.001),
-                      CustomTextField(
-                        icon: CupertinoIcons.mail,
-                        controller: emailController,
-                        isPassword: false,
-                      ),
-                      SizedBox(height: size.height * 0.02),
-                      CustomText(
-                        text: "Password",
-                        color: AppColors.textColor,
-                        fontWeight: FontWeight.w500,
-                      ),
-                     
-                      SizedBox(height: size.height * 0.001),
-                      CustomTextField(
-                        icon: CupertinoIcons.lock,
-                        controller: passwordController,
-                        isPassword: true,
-                      ),
-                      SizedBox(height: size.height * 0.04),
-                      _createAccountButton(context),
-                      SizedBox(height: size.height * 0.04),
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.center,
-                        children: [
-                          CustomText(text: "Already have an account? "),
-                          CustomText(
-                            onTap: () => Navigator.pushReplacement(context ,MaterialPageRoute(builder: 
-                            (_) => LoginPage())),
-                            text: "Login",
-                            color: AppColors.primaryColor,
-                            fontSize: 16,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ],
-                      ),
-                    ],
-                  ),
-                ),
+                child: _signUpCard(context),
               ),
             ),
           ),
@@ -180,26 +77,147 @@ class _SignUpPageState extends State<SignUpPage> {
     );
   }
 
-  Widget _createAccountButton(BuildContext context) {
+  Widget _signUpCard(BuildContext context) {
+    return Container(
+      padding: EdgeInsets.all(context.w(20)),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(context.cardRadius),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black26,
+            offset: Offset(0, context.h(5)),
+            blurRadius: context.r(8),
+          ),
+        ],
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          _header(context),
+          SizedBox(height: context.h(36)),
+          _label(context, "User Name"),
+          SizedBox(height: context.xs),
+          CustomTextField(
+            icon: CupertinoIcons.person,
+            controller: userNameController,
+            isPassword: false,
+          ),
+          SizedBox(height: context.md),
+          _label(context, "Email Address"),
+          SizedBox(height: context.xs),
+          CustomTextField(
+            icon: CupertinoIcons.mail,
+            controller: emailController,
+            isPassword: false,
+          ),
+          SizedBox(height: context.md),
+          _label(context, "Password"),
+          SizedBox(height: context.xs),
+          CustomTextField(
+            icon: CupertinoIcons.lock,
+            controller: passwordController,
+            isPassword: true,
+          ),
+          SizedBox(height: context.xl),
+          _signUpButton(),
+          SizedBox(height: context.xl),
+          _loginRow(context),
+        ],
+      ),
+    );
+  }
+
+  Widget _header(BuildContext context) {
+    return Center(
+      child: Column(
+        children: [
+          Transform.rotate(
+            angle: 0.1,
+            child: Container(
+              width: context.w(64),
+              height: context.w(64),
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(context.r(16)),
+                color: AppColors.primaryColor,
+              ),
+              child: Icon(
+                CupertinoIcons.bag_fill,
+                color: Colors.white,
+                size: context.r(32),
+              ),
+            ),
+          ),
+          SizedBox(height: context.sm),
+          CustomText(
+            text: "ShopEase",
+            color: Colors.black,
+            fontWeight: FontWeight.bold,
+            fontSize: context.sp(20),
+          ),
+          SizedBox(height: context.xs),
+          CustomText(
+            text:
+                "Find your favorites and enjoy a\nseamless shopping experience.",
+            color: AppColors.textColor,
+            fontSize: context.sp(14),
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _label(BuildContext context, String text) {
+    return CustomText(
+      text: text,
+      color: AppColors.textColor,
+      fontSize: context.sp(14),
+      fontWeight: FontWeight.w500,
+    );
+  }
+
+  Widget _signUpButton() {
     return Builder(
       builder: (context) {
         return BasicAppButton(
           title: 'Sign Up',
           onPressed: () {
             context.read<ButtonCubit>().excute(
-              usecase: sl<SignUpUseCase>(),
-              params: SignupReqParams(
-                email: emailController.text,
-                password: passwordController.text,
-                fullName: "test",
-                phoneNumber: "0798799439",
-                street: "amman",
-                username: userNameController.text
-              ),
-            );
+                  usecase: sl<SignUpUseCase>(),
+                  params: SignupReqParams(
+                    email: emailController.text.trim(),
+                    password: passwordController.text,
+                    fullName: "test",
+                    phoneNumber: "0798799439",
+                    street: "amman",
+                    username: userNameController.text.trim(),
+                  ),
+                );
           },
         );
       },
+    );
+  }
+
+  Widget _loginRow(BuildContext context) {
+    return Center(
+      child: Wrap(
+        crossAxisAlignment: WrapCrossAlignment.center,
+        children: [
+          CustomText(
+            text: "Already have an account? ",
+            fontSize: context.sp(14),
+          ),
+          CustomText(
+            text: "Login",
+            color: AppColors.primaryColor,
+            fontSize: context.sp(16),
+            fontWeight: FontWeight.bold,
+            onTap: () => _goToLogin(context),
+          ),
+        ],
+      ),
     );
   }
 }

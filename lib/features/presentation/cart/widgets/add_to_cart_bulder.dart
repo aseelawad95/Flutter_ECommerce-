@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:kashop/core/helper_function/message_extension.dart';
 import 'package:kashop/core/helper_function/token_helper.dart';
 import 'package:kashop/features/domain/entities/product.dart';
 import 'package:kashop/features/presentation/cart/bloc/add_to_cart/add_to_cart_cubit.dart';
@@ -18,7 +19,6 @@ class AddToCartBlocBuilder extends StatefulWidget {
 class _AddToCartBlocBuilderState extends State<AddToCartBlocBuilder> {
   late bool isFavorite;
   String? userId;
-  bool isLoading = true;
 
   @override
   void initState() {
@@ -29,11 +29,8 @@ class _AddToCartBlocBuilderState extends State<AddToCartBlocBuilder> {
 
   Future<void> _loadUserId() async {
     final id = await TokenHelper.getUserId();
-
-    setState(() {
-      userId = id;
-      isLoading = false;
-    });
+    if (!mounted) return;
+    setState(() => userId = id);
   }
 
   @override
@@ -42,27 +39,19 @@ class _AddToCartBlocBuilderState extends State<AddToCartBlocBuilder> {
       listeners: [
         BlocListener<AddToCartCubit, AddToCartState>(
           listener: (context, state) {
-            if (state is AddToCartError) {
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
-            } else if (state is AddToCartLoaded) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text("تمت الإضافة للسلة بنجاح")),
-              );
+            if (state is AddToCartError) context.showMessage(state.message);
+            if (state is AddToCartLoaded) {
+              context.showMessage('Added to cart successfully.');
             }
           },
         ),
         BlocListener<ToggleFavoriteCubit, ToggleFavoriteState>(
           listener: (context, state) {
             if (state is ToggleFavoriteLoaded) {
-            setState(() => isFavorite = state.isFavorited);
-          }
+              setState(() => isFavorite = state.isFavorited);
+            }
             if (state is ToggleFavoriteError) {
-              setState(() => isFavorite = !isFavorite);
-              ScaffoldMessenger.of(
-                context,
-              ).showSnackBar(SnackBar(content: Text(state.message)));
+              context.showMessage(state.message);
             }
           },
         ),
@@ -70,16 +59,20 @@ class _AddToCartBlocBuilderState extends State<AddToCartBlocBuilder> {
       child: ProductList(
         isFavorite: isFavorite,
         onFavoriteTap: () {
-          context.read<ToggleFavoriteCubit>().toggleFavorite(
-            widget.product.id,
-            userId!,
-          );
+          final id = userId;
+          if (id == null) {
+            context.showMessage('Please log in first.');
+            return;
+          }
+          context
+              .read<ToggleFavoriteCubit>()
+              .toggleFavorite(widget.product.id, id);
         },
         onTap: () {
           context.read<AddToCartCubit>().addToCart(
-            productId: widget.product.id,
-            count: 1,
-          );
+                productId: widget.product.id,
+                count: 1,
+              );
         },
         image: widget.product.image,
         text: widget.product.name,

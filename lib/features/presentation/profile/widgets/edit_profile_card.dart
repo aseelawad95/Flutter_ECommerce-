@@ -3,8 +3,9 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/basic_app_button.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/core/helper_function/message_extension.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/presentation/profile/bloc/editUser/edit_user_cubit.dart';
-import 'package:kashop/features/presentation/profile/pages/profile_page.dart';
 import 'package:kashop/features/presentation/profile/widgets/app_text_field.dart';
 import 'package:kashop/features/presentation/profile/widgets/surface_card.dart';
 
@@ -25,23 +26,20 @@ class EditProfileCard extends StatelessWidget {
     return SurfaceCard(
       child: BlocConsumer<EditUserCubit, EditUserState>(
         listener: (context, state) {
-          print('EditUserCubit state: $state');
           if (state is EditUserLoaded) {
             nameController.text = state.user.userName;
             emailController.text = state.user.email;
+            context.showMessage('Profile updated successfully.');
+          }
+          if (state is EditUserError) {
+            context.showMessage(state.message);
           }
         },
         builder: (context, state) {
           if (state is EditUserLoading) {
-            return const Center(child: CircularProgressIndicator());
-          }
-          if (state is EditUserError) {
-            print('Error updating user: ${state.message}');
             return SizedBox(
-              height: 200,
-              child: Center(
-                child: CustomText(text: state.message, color: Colors.red),
-              ),
+              height: context.h(200),
+              child: const Center(child: CircularProgressIndicator()),
             );
           }
 
@@ -50,44 +48,36 @@ class EditProfileCard extends StatelessWidget {
             children: [
               CustomText(
                 text: 'Edit Profile',
-                fontSize: 17,
+                fontSize: context.sp(17),
                 fontWeight: FontWeight.w700,
                 color: AppColors.primaryText,
               ),
-              const SizedBox(height: Spacing.md),
-              CustomText(
-                text: 'Full Name',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryColor,
-              ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: context.md),
+              _label(context, 'Full Name'),
+              SizedBox(height: context.xs),
               AppTextField(controller: nameController),
-              const SizedBox(height: Spacing.md),
-              CustomText(
-                text: 'Email Address',
-                fontSize: 12,
-                fontWeight: FontWeight.w600,
-                color: AppColors.primaryColor,
-              ),
-              const SizedBox(height: Spacing.xs),
+              SizedBox(height: context.md),
+              _label(context, 'Email Address'),
+              SizedBox(height: context.xs),
               AppTextField(
                 controller: emailController,
                 keyboardType: TextInputType.emailAddress,
               ),
-              const SizedBox(height: Spacing.lg),
-              Builder(
-                builder: (context) {
-                  return BasicAppButton(
-                    title: 'Update Profile',
-                    onPressed: onUpdate,
-                  );
-                },
-              ),
+              SizedBox(height: context.lg),
+              BasicAppButton(title: 'Update Profile', onPressed: onUpdate),
             ],
           );
         },
       ),
+    );
+  }
+
+  Widget _label(BuildContext context, String text) {
+    return CustomText(
+      text: text,
+      fontSize: context.sp(12),
+      fontWeight: FontWeight.w600,
+      color: AppColors.primaryColor,
     );
   }
 }

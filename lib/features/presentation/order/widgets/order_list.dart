@@ -1,91 +1,69 @@
-// lib/presentation/order/widgets/orders_list.dart
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/presentation/order/bloc/get_orders_cubit.dart';
 import 'package:kashop/features/presentation/order/widgets/order_card.dart';
 
-class OrdersList extends StatefulWidget {
+class OrdersList extends StatelessWidget {
   const OrdersList({super.key});
 
   @override
-  State<OrdersList> createState() => _OrdersListState();
-}
-
-class _OrdersListState extends State<OrdersList> {
-
-
-  @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        SizedBox(height: size.height * 0.02),
-        CustomText(
-          text: "Orders",
-          fontWeight: FontWeight.bold,
-          fontSize: 17,
-        ),
-        SizedBox(height: size.height * 0.02),
+    return BlocBuilder<GetOrdersCubit, GetOrdersState>(
+      builder: (context, state) {
+        if (state is GetOrdersLoading) {
+          return _placeholder(context, const CircularProgressIndicator());
+        }
 
-        BlocBuilder<GetOrdersCubit, GetOrdersState>(
-          builder: (context, state) {
-            if (state is GetOrdersLoading) {
-              return const SizedBox(
-                height: 200,
-                child: Center(child: CircularProgressIndicator()),
-              );
-            }
+        if (state is GetOrdersError) {
+          return _placeholder(
+            context,
+            CustomText(
+              text: state.message,
+              color: Colors.red,
+              fontSize: context.sp(14),
+              textAlign: TextAlign.center,
+            ),
+          );
+        }
 
-            if (state is GetOrdersError) {
-              return SizedBox(
-                height: 200,
-                child: Center(
-                  child: CustomText(
-                    text: state.message,
-                    color: Colors.red,
-                  ),
-                ),
-              );
-            }
+        if (state is! GetOrdersLoaded) return const SizedBox.shrink();
 
-            if (state is GetOrdersLoaded) {
-              final orders = state.orders;
+        final orders = state.orders;
 
-              if (orders.isEmpty) {
-                return SizedBox(
-                  height: 200,
-                  child: Center(
-                    child: CustomText(
-                      text: "No orders found",
-                      color: AppColors.textColor,
-                    ),
-                  ),
-                );
-              }
+        if (orders.isEmpty) {
+          return _placeholder(
+            context,
+            CustomText(
+              text: "No orders found",
+              color: AppColors.textColor,
+              fontSize: context.sp(14),
+            ),
+          );
+        }
 
-              return ListView.separated(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: orders.length,
-                separatorBuilder: (_, __) => SizedBox(height: size.height * 0.015),
-                itemBuilder: (context, index) {
-                  final order = orders[index];
-                  return OrderCard(
-                    order: order,
-                    onPrimaryActionTap: () {},
-                    onSecondaryActionTap: () {},
-                  );
-                },
-              );
-            }
-            return const SizedBox.shrink();
-          },
-        ),
-      ],
+        return ListView.separated(
+          padding: EdgeInsets.zero,
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: orders.length,
+          separatorBuilder: (_, _) => SizedBox(height: context.h(14)),
+          itemBuilder: (_, index) => OrderCard(
+            order: orders[index],
+            onPrimaryActionTap: () {},
+            onSecondaryActionTap: () {},
+          ),
+        );
+      },
+    );
+  }
+
+  Widget _placeholder(BuildContext context, Widget child) {
+    return SizedBox(
+      height: context.h(200),
+      child: Center(child: child),
     );
   }
 }

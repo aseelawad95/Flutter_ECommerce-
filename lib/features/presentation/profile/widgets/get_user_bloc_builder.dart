@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/presentation/profile/bloc/get_userby_id/get_userby_id_cubit.dart';
 import 'package:kashop/features/presentation/profile/widgets/profile_header.dart';
 
@@ -12,28 +13,36 @@ class GetUserBlocBuilderBody extends StatelessWidget {
     return BlocBuilder<GetUserbyIdCubit, GetUserbyIdState>(
       builder: (context, state) {
         if (state is GetUserByIdLoading) {
-          return const Center(child: CircularProgressIndicator());
+          return _placeholder(context, const CircularProgressIndicator());
         }
+
         if (state is GetUserByIdError) {
-          print('Error loading user data: ${state.message}'); // Debugging line
-          return SizedBox(
-            height: 200,
-            child: Center(
-              child: CustomText(text: state.message, color: Colors.red),
+          return _placeholder(
+            context,
+            CustomText(
+              text: state.message,
+              color: Colors.red,
+              fontSize: context.sp(14),
+              textAlign: TextAlign.center,
             ),
           );
         }
-        if (state is GetUserByIdLoaded) {
-          final user = state.user;
-          debugPrint('User data loaded: ${user.userName}, ${user.email}');
-          return ProfileHeader(
-            name: user.userName,
-            email: user.email,
-            avatarUrl: 'https://i.pravatar.cc/150?img=47',
-          );
-        }
-        return const SizedBox.shrink();
+
+        if (state is! GetUserByIdLoaded) return const SizedBox.shrink();
+
+        return ProfileHeader(
+          name: state.user.userName,
+          email: state.user.email,
+          avatarUrl: 'https://i.pravatar.cc/150?img=47',
+        );
       },
+    );
+  }
+
+  Widget _placeholder(BuildContext context, Widget child) {
+    return SizedBox(
+      height: context.h(200),
+      child: Center(child: child),
     );
   }
 }

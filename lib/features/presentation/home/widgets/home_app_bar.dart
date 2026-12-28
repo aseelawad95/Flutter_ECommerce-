@@ -5,11 +5,14 @@ import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/api_urls.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/errors/server_exception.dart';
+import 'package:kashop/core/helper_function/message_extension.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/core/helper_function/shared_prefs.dart';
 import 'package:kashop/features/data/source/fcm_service.dart';
 import 'package:kashop/features/data/source/local_notification_service.dart';
 import 'package:kashop/features/data/source/locatoion_service.dart';
 import 'package:kashop/features/data/source/notification_hub_service.dart';
+import 'package:kashop/features/presentation/home/widgets/location_row.dart';
 import 'package:kashop/features/presentation/notification/bloc/get_notification_cubit.dart';
 import 'package:kashop/features/presentation/notification/widgets/notification_badge.dart';
 
@@ -51,11 +54,11 @@ class _HomeAppBarState extends State<HomeAppBar> {
       debugPrint('FCM init error: $e');
     }
 
+    if (!mounted) return;
+
     hub = NotificationHubService(
       hubUrl: ApiUrls.notificationHub,
-      getToken: () async {
-        return SharedPrefsHelper.instance.getString('token');
-      },
+      getToken: () async => SharedPrefsHelper.instance.getString('token'),
       onNotification: (n) {
         cubit.addIncoming(n);
         LocalNotificationService.instance.show(
@@ -66,6 +69,7 @@ class _HomeAppBarState extends State<HomeAppBar> {
       },
       onFallbackRefresh: cubit.refresh,
     );
+
     try {
       await hub!.connect();
     } catch (e) {
@@ -87,34 +91,26 @@ class _HomeAppBarState extends State<HomeAppBar> {
       final position = await _locationService.getCurrentPosition();
       final address = await _locationService.getAddressFromPosition(position);
 
-      debugPrint('Latitude: ${position.latitude}');
-      debugPrint('Longitude: ${position.longitude}');
-      debugPrint('Address: $address');
-
       if (!mounted) return;
       setState(() => _address = address);
     } on LocationException catch (e) {
-      _showMessage(e.message);
+      if (mounted) context.showMessage(e.message);
     } catch (e, stackTrace) {
       debugPrint('Location error: $e');
       debugPrint('$stackTrace');
-      _showMessage('صار خطأ، حاول مرة ثانية.');
+      if (mounted) {
+        context.showMessage('Something went wrong, please try again.');
+      }
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
-  }
-
-  void _showMessage(String message) {
-    if (!mounted) return;
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(message)));
   }
 
   @override
   Widget build(BuildContext context) {
     return AppBar(
       backgroundColor: Colors.white,
+      scrolledUnderElevation: 0,
       centerTitle: false,
       toolbarHeight: widget.preferredSize.height,
       title: Column(
@@ -125,9 +121,10 @@ class _HomeAppBarState extends State<HomeAppBar> {
             text: "ShopEase",
             color: AppColors.primaryColor,
             fontWeight: FontWeight.bold,
+            fontSize: context.sp(20),
           ),
-          const SizedBox(height: 2),
-          _LocationRow(
+          SizedBox(height: context.h(2)),
+          LocationRow(
             address: _address,
             isLoading: _isLoading,
             onTap: _fetchLocation,
@@ -136,57 +133,11 @@ class _HomeAppBarState extends State<HomeAppBar> {
       ),
       actions: [
         Padding(
-          padding: EdgeInsets.only(right: 20, left: 8),
-          child: NotificationBadge(),
+          padding: EdgeInsets.only(right: context.w(20), left: context.sm),
+          child: const NotificationBadge(),
         ),
       ],
     );
   }
 }
 
-class _LocationRow extends StatelessWidget {
-  const _LocationRow({
-    required this.address,
-    required this.isLoading,
-    required this.onTap,
-  });
-
-  final String? address;
-  final bool isLoading;
-  final VoidCallback onTap;
-
-  String get _label {
-    if (isLoading) return 'جاري تحديد الموقع...';
-    return address ?? 'اضغط لتحديد موقعك';
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final maxWidth = MediaQuery.of(context).size.width * 0.6;
-
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(
-            CupertinoIcons.location_solid,
-            size: 14,
-            color: AppColors.primaryColor,
-          ),
-          const SizedBox(width: 4),
-          ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: maxWidth),
-            child: Text(
-              _label,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: TextStyle(color: AppColors.textColor, fontSize: 12),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}

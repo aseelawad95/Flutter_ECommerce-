@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/presentation/category/bloc/category_cubit.dart';
 
 class CategoryList extends StatefulWidget {
@@ -21,109 +22,139 @@ class _CategoryListState extends State<CategoryList> {
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
     return Column(
-      mainAxisAlignment: MainAxisAlignment.start,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        SizedBox(height: size.height * 0.02),
-        Row(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          children: [
-            CustomText(
-              text: "Categories",
-              fontWeight: FontWeight.bold,
-              fontSize: 17,
-            ),
-            CustomText(text: "View All", color: AppColors.primaryColor),
-          ],
-        ),
-        SizedBox(height: size.height * 0.02),
-
+        SizedBox(height: context.md),
+        _header(context),
+        SizedBox(height: context.md),
         BlocBuilder<CategoryCubit, CategoryState>(
           builder: (context, state) {
             if (state is CategoryLoading) {
-              return const SizedBox(
-                height: 80,
-                child: Center(child: CircularProgressIndicator()),
-              );
+              return _placeholder(context, const CircularProgressIndicator());
             }
 
             if (state is CategoryError) {
-              return SizedBox(
-                height: 80,
-                child: Center(
-                  child: CustomText(
-                    text: state.message,
-                    color: Colors.red,
-                  ),
-                ),
+              return _placeholder(
+                context,
+                _message(context, state.message, color: Colors.red),
               );
             }
 
-            if (state is CategoryLoaded) {
-              final categories = state.categories;
+            if (state is! CategoryLoaded) return const SizedBox.shrink();
 
-              if (categories.isEmpty) {
-                return const SizedBox(
-                  height: 80,
-                  child: Center(child: Text("No categories found")),
-                );
-              }
+            final categories = state.categories;
 
-              return SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: categories
-                      .map(
-                        (category) => Padding(
-                          padding: const EdgeInsets.only(right: 20),
-                          child: _categoryData(category.image, category.name),
+            if (categories.isEmpty) {
+              return _placeholder(
+                context,
+                _message(context, "No categories found"),
+              );
+            }
+
+            return SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: categories
+                    .map(
+                      (category) => Padding(
+                        padding: EdgeInsets.only(right: context.w(20)),
+                        child: _categoryItem(
+                          context,
+                          category.image,
+                          category.name,
                         ),
-                      )
-                      .toList(),
-                ),
-              );
-            }
-            return const SizedBox.shrink();
+                      ),
+                    )
+                    .toList(),
+              ),
+            );
           },
         ),
       ],
     );
   }
 
-  Widget _categoryData(String imageUrl, String text) {
-    return Column(
+  Widget _header(BuildContext context) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(12),
-          child: Image.network(
-            imageUrl,
-            width: 45,
-            height: 45,
-            fit: BoxFit.cover,
-            loadingBuilder: (context, child, progress) {
-              if (progress == null) return child;
-              return const SizedBox(
-                width: 45,
-                height: 45,
-                child: Center(
-                  child: CircularProgressIndicator(strokeWidth: 2),
-                ),
-              );
-            },
-            errorBuilder: (context, error, stackTrace) {
-              return Icon(
-                CupertinoIcons.photo,
-                size: 30,
-                color: AppColors.primaryColor,
-              );
-            },
-          ),
+        CustomText(
+          text: "Categories",
+          fontWeight: FontWeight.bold,
+          fontSize: context.sp(17),
         ),
-        const SizedBox(height: 6),
-        CustomText(text: text, fontSize: 13),
+        CustomText(
+          text: "View All",
+          color: AppColors.primaryColor,
+          fontSize: context.sp(14),
+        ),
       ],
+    );
+  }
+
+  Widget _placeholder(BuildContext context, Widget child) {
+    return SizedBox(
+      height: context.w(80),
+      child: Center(child: child),
+    );
+  }
+
+  Widget _message(BuildContext context, String text, {Color? color}) {
+    return CustomText(
+      text: text,
+      color: color,
+      fontSize: context.sp(14),
+      textAlign: TextAlign.center,
+    );
+  }
+
+  Widget _categoryItem(BuildContext context, String imageUrl, String name) {
+    final size = context.w(45);
+
+    return SizedBox(
+      width: context.w(65),
+      child: Column(
+        children: [
+          ClipRRect(
+            borderRadius: BorderRadius.circular(context.r(12)),
+            child: Image.network(
+              imageUrl,
+              width: size,
+              height: size,
+              fit: BoxFit.cover,
+              loadingBuilder: (_, child, progress) {
+                if (progress == null) return child;
+                return SizedBox(
+                  width: size,
+                  height: size,
+                  child: const Center(
+                    child: CircularProgressIndicator(strokeWidth: 2),
+                  ),
+                );
+              },
+              errorBuilder: (_, _, _) => SizedBox(
+                width: size,
+                height: size,
+                child: Icon(
+                  CupertinoIcons.photo,
+                  size: context.r(30),
+                  color: AppColors.primaryColor,
+                ),
+              ),
+            ),
+          ),
+          SizedBox(height: context.h(6)),
+          CustomText(
+            text: name,
+            fontSize: context.sp(13),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
+          ),
+        ],
+      ),
     );
   }
 }

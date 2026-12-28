@@ -13,7 +13,6 @@ class TokenInterceptor extends Interceptor {
         final prefs = await SharedPreferences.getInstance();
         final newToken = prefs.getString('token');
 
-        // اعد إرسال نفس الـ request بالتوكن الجديد
         err.requestOptions.headers['Authorization'] = 'Bearer $newToken';
         final cloneReq = await Dio().fetch(err.requestOptions);
         return handler.resolve(cloneReq);

@@ -2,63 +2,92 @@ import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthInterceptor extends Interceptor {
+  // هاد نفس الـ Dio تبع DioClient
   final Dio dio;
 
   AuthInterceptor(this.dio);
+
+  static const _refreshUrl =
+      'https://kashopk-proj.runasp.net/api/Account/RefreshToken';
+
+  static void Function()? onSessionExpired;
+
+  static Future<String?>? _refreshing;
+
+  bool _isAuthPath(String path) {
+    final p = path.toLowerCase();
+    return p.contains('/account/login') ||
+        p.contains('/account/register') ||
+        p.contains('/account/refreshtoken');
+  }
 
   @override
   void onRequest(
     RequestOptions options,
     RequestInterceptorHandler handler,
   ) async {
-    final SharedPreferences prefs = await SharedPreferences.getInstance();
-    final String? token = prefs.getString('token');
-    print('🔑 Token from prefs: $token');
+    final prefs = await SharedPreferences.getInstance();
+    final token = prefs.getString('token');
+
     if (token != null && token.isNotEmpty) {
       options.headers['Authorization'] = 'Bearer $token';
-      print('✅ Authorization header added');
-    } else {
-      print('❌ No token found - request going without auth');
     }
 
     handler.next(options);
   }
 
   @override
-  void onError(
-    DioException err,
-    ErrorInterceptorHandler handler,
-  ) async {
-    if (err.response?.statusCode == 401) {
-      try {
-        print('🔄 Token expired, trying refresh...');
+  void onError(DioException err, ErrorInterceptorHandler handler) async {
+    final request = err.requestOptions;
 
-        final refreshResponse = await dio.post(
-          'https://kashopk-proj.runasp.net/api/Account/RefreshToken',
-        );
-
-        final String? newToken = refreshResponse.data['accessToken'];
-
-        if (newToken != null) {
-          final SharedPreferences prefs = await SharedPreferences.getInstance();
-          await prefs.setString('token', newToken);
-          print('✅ Token refreshed successfully');
-
-          final RequestOptions retryOptions = err.requestOptions;
-          retryOptions.headers['Authorization'] = 'Bearer $newToken';
-
-          final retryResponse = await dio.fetch(retryOptions);
-          return handler.resolve(retryResponse);
-        }
-      } catch (e) {
-        if (e is DioException) {
-          print('❌ Refresh token failed: ${e.response?.data}');
-        } else {
-          print('❌ Refresh token failed: $e');
-        }
-      }
+    if (err.response?.statusCode != 401 ||
+        _isAuthPath(request.path) ||
+        request.extra['retried'] == true) {
+      return handler.next(err);
     }
 
-    handler.next(err);
+    final prefs = await SharedPreferences.getInstance();
+    final currentToken = prefs.getString('token');
+    if (currentToken == null) return handler.next(err);
+
+    final String? newToken =
+        request.headers['Authorization'] != 'Bearer $currentToken'
+            ? currentToken
+            : await (_refreshing ??=
+                _refreshToken().whenComplete(() => _refreshing = null));
+
+    if (newToken == null) return handler.next(err);
+
+    request.extra['retried'] = true;
+    request.headers['Authorization'] = 'Bearer $newToken';
+
+    final data = request.data;
+    if (data is FormData) request.data = data.clone();
+
+    try {
+      handler.resolve(await dio.fetch(request));
+    } on DioException catch (e) {
+      handler.next(e);
+    }
+  }
+
+  Future<String?> _refreshToken() async {
+    final prefs = await SharedPreferences.getInstance();
+
+    try {
+      final response = await dio.post(_refreshUrl);
+
+      final String? newToken = response.data['accessToken'];
+      if (newToken == null) return null;
+
+      await prefs.setString('token', newToken);
+      return newToken;
+    } on DioException catch (e) {
+      if ([400, 401, 403].contains(e.response?.statusCode)) {
+        await prefs.remove('token');
+        onSessionExpired?.call();
+      }
+      return null;
+    }
   }
 }

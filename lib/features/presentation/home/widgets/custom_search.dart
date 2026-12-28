@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 
 class SearchField extends StatefulWidget {
   const SearchField({
@@ -58,33 +59,40 @@ class _SearchFieldState extends State<SearchField> {
 
   @override
   Widget build(BuildContext context) {
+    final radius = BorderRadius.circular(context.fieldRadius);
+
     return Material(
       color: Colors.white,
       elevation: 7,
       shadowColor: Colors.black.withValues(alpha: 0.4),
-      borderRadius: BorderRadius.circular(15),
+      borderRadius: radius,
       child: TextField(
         controller: _controller,
         onChanged: _onChanged,
         onSubmitted: _onSubmitted,
         textInputAction: TextInputAction.search,
+        style: TextStyle(fontSize: context.sp(14)),
         decoration: InputDecoration(
           hintText: widget.hintText,
+          hintStyle: TextStyle(fontSize: context.sp(14)),
           filled: true,
           fillColor: Colors.white,
-          prefixIcon: const Icon(CupertinoIcons.search),
+          prefixIcon: Icon(CupertinoIcons.search, size: context.r(22)),
           suffixIcon: ValueListenableBuilder<TextEditingValue>(
             valueListenable: _controller,
             builder: (context, value, _) {
               if (value.text.isEmpty) return const SizedBox.shrink();
               return IconButton(
-                icon: const Icon(CupertinoIcons.clear_circled_solid),
+                icon: Icon(
+                  CupertinoIcons.clear_circled_solid,
+                  size: context.r(22),
+                ),
                 onPressed: _onClear,
               );
             },
           ),
           border: OutlineInputBorder(
-            borderRadius: BorderRadius.circular(15),
+            borderRadius: radius,
             borderSide: BorderSide.none,
           ),
         ),

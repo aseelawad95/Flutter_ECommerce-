@@ -1,28 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:kashop/features/presentation/profile/pages/profile_page.dart';
+import 'package:kashop/core/helper_function/responsive_extension.dart';
 
 class SurfaceCard extends StatelessWidget {
-  const SurfaceCard({super.key, 
+  const SurfaceCard({
+    super.key,
     required this.child,
-    this.padding = const EdgeInsets.all(Spacing.md),
+    this.padding,
   });
 
   final Widget child;
-  final EdgeInsets padding;
+  final EdgeInsets? padding;
 
   @override
   Widget build(BuildContext context) {
     return Container(
       width: double.infinity,
-      padding: padding,
+      padding: padding ?? EdgeInsets.all(context.md),
       decoration: BoxDecoration(
         color: Colors.white,
-        borderRadius: BorderRadius.circular(RadiusOption.card),
+        borderRadius: BorderRadius.circular(context.cardRadius),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
-            blurRadius: 16,
-            offset: const Offset(0, 6),
+            color: Colors.black.withValues(alpha: 0.04),
+            blurRadius: context.r(16),
+            offset: Offset(0, context.h(6)),
           ),
         ],
       ),
