@@ -4,7 +4,9 @@ import 'package:kashop/core/constants/api_urls.dart';
 import 'package:kashop/core/helper_function/shared_prefs.dart';
 import 'package:kashop/core/network/dio_client.dart';
 import 'package:kashop/features/data/models/login_req_params.dart';
+import 'package:kashop/features/data/models/send_sode_model.dart';
 import 'package:kashop/features/data/models/signup_req_params.dart';
+import 'package:kashop/features/data/models/verify_code_model.dart';
 import 'package:kashop/service_locator.dart';
 
 abstract class AuthApiService {
@@ -13,6 +15,8 @@ abstract class AuthApiService {
   // Future<Either> getUser();
   Future<Either> signin(LoginReqParams loginReq);
   Future<Either> refreshToken(String oldToken);
+   Future<Either> sendCode(SendCodeModel sendCode);
+  Future<Either> verifyCode(VerifyCodeModel verifyCode);
 } 
 
 
@@ -72,6 +76,27 @@ Future<Either> refreshToken(String refreshToken) async {
     return Left(e.response?.data ?? e.message ?? 'Refresh token failed');
   }
 }
+
+
+@override
+  Future<Either> sendCode(SendCodeModel sendCode) =>
+      _post(ApiUrls.sendCode, sendCode.toMap());
+
+  @override
+  Future<Either> verifyCode(VerifyCodeModel verifyCode) =>
+      _post(ApiUrls.verifyCode, verifyCode.toMap());
+
+  Future<Either> _post(String url, Object data) async {
+    try {
+      final response = await sl<DioClient>().post(url, data: data);
+      return Right(response);
+    } on DioException catch (e) {
+      print('Server response (${e.response?.statusCode}): ${e.response?.data}'); 
+      final body = e.response?.data;
+      final message = body is Map ? body['message'] : null;
+      return Left(message?.toString() ?? 'Connection error, please try again');
+    }
+  }
 
 }
 

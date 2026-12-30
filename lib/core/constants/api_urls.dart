@@ -7,6 +7,8 @@ class ApiUrls {
   static final String register = '${baseURL}Account/register';
   static final String userProfile = '${baseURL}users/profile';
   static final String login = '${baseURL}Account/login';
+  static final String sendCode = '${baseURL}Account/SendCode';
+  static final String verifyCode = '${baseURL}Account/RestPassword';
   static final String products = '${baseURL}Products';
   static final String categories = '${baseURL}categories';
   static final String getCarts = '${baseURL}Carts';

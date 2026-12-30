@@ -1,7 +1,4 @@
-import 'package:flutter/cupertino.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
-import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/domain/entities/order.dart';
@@ -9,7 +6,6 @@ import 'package:kashop/features/presentation/order/widgets/body.dart';
 import 'package:kashop/features/presentation/order/widgets/header.dart';
 
 import 'order_action_buttons.dart';
-import 'order_status_badge.dart';
 
 class OrderCard extends StatelessWidget {
   const OrderCard({

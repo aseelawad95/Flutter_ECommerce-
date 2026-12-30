@@ -9,6 +9,7 @@ import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/data/models/login_req_params.dart';
 import 'package:kashop/features/domain/usecases/auth/login.dart';
+import 'package:kashop/features/presentation/auth/pages/send_code_page.dart';
 
 import 'package:kashop/features/presentation/auth/pages/signup_page.dart';
 import 'package:kashop/features/presentation/home/pages/root.dart';
@@ -48,9 +49,9 @@ class _LoginPageState extends State<LoginPage> {
                 );
               }
               if (state is ButtonFailureState) {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(content: Text(state.errorMessage)),
-                );
+                ScaffoldMessenger.of(
+                  context,
+                ).showSnackBar(SnackBar(content: Text(state.errorMessage)));
               }
             },
             child: Center(
@@ -99,11 +100,19 @@ class _LoginPageState extends State<LoginPage> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _label(context, "Password"),
-              CustomText(
-                text: "Forgot Password?",
-                color: AppColors.primaryColor,
-                fontSize: context.sp(14),
-                fontWeight: FontWeight.w500,
+              GestureDetector(
+                onTap: () {
+                  Navigator.push(
+                    context,
+                    MaterialPageRoute(builder: (_) => SendCodePage()),
+                  );
+                },
+                child: CustomText(
+                  text: "Forgot Password?",
+                  color: AppColors.primaryColor,
+                  fontSize: context.sp(14),
+                  fontWeight: FontWeight.w500,
+                ),
               ),
             ],
           ),
@@ -178,12 +187,12 @@ class _LoginPageState extends State<LoginPage> {
           title: 'Login',
           onPressed: () {
             context.read<ButtonCubit>().excute(
-                  usecase: sl<LoginUseCase>(),
-                  params: LoginReqParams(
-                    email: emailController.text.trim(),
-                    password: passwordController.text,
-                  ),
-                );
+              usecase: sl<LoginUseCase>(),
+              params: LoginReqParams(
+                email: emailController.text.trim(),
+                password: passwordController.text,
+              ),
+            );
           },
         );
       },
@@ -195,10 +204,7 @@ class _LoginPageState extends State<LoginPage> {
       child: Wrap(
         crossAxisAlignment: WrapCrossAlignment.center,
         children: [
-          CustomText(
-            text: "Don't have an account? ",
-            fontSize: context.sp(14),
-          ),
+          CustomText(text: "Don't have an account? ", fontSize: context.sp(14)),
           CustomText(
             text: "Sign Up",
             color: AppColors.primaryColor,

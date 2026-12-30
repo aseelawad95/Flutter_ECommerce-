@@ -8,22 +8,37 @@ class ProfileHeader extends StatelessWidget {
     super.key,
     required this.name,
     required this.email,
-    this.avatarUrl,
   });
 
   final String name;
   final String email;
-  final String? avatarUrl;
+
+  String get _initials {
+    final words =
+        name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty).toList();
+
+    if (words.isEmpty) return '?';
+
+    final letters = words.length == 1
+        ? words.first.characters.take(2).toString()
+        : words[0].characters.first + words[1].characters.first;
+
+    return letters.toUpperCase();
+  }
 
   @override
   Widget build(BuildContext context) {
     return Column(
       children: [
-        Stack(
-          children: [
-            _avatar(context),
-           
-          ],
+        CircleAvatar(
+          radius: context.r(44),
+          backgroundColor: AppColors.textFieldColor,
+          child: CustomText(
+            text: _initials,
+            fontSize: context.sp(28),
+            fontWeight: FontWeight.bold,
+            color: AppColors.primaryColor,
+          ),
         ),
         SizedBox(height: context.sm),
         CustomText(
@@ -41,25 +56,6 @@ class ProfileHeader extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
       ],
-    );
-  }
-
-  Widget _avatar(BuildContext context) {
-    final url = avatarUrl;
-    final trimmed = name.trim();
-
-    return CircleAvatar(
-      radius: context.r(44),
-      backgroundColor: AppColors.textFieldColor,
-      backgroundImage: url == null ? null : NetworkImage(url),
-      child: url != null
-          ? null
-          : CustomText(
-              text: trimmed.isEmpty ? '?' : trimmed[0].toUpperCase(),
-              fontSize: context.sp(30),
-              fontWeight: FontWeight.bold,
-              color: AppColors.primaryColor,
-            ),
     );
   }
 }

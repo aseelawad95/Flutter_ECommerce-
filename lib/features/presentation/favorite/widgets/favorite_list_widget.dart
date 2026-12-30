@@ -25,57 +25,71 @@ class FavoriteListWidget extends StatelessWidget {
       },
       child: BlocBuilder<GetFavoriteUserCubit, GetFavoriteUserState>(
         builder: (context, state) {
-          if (state is GetFavoriteUserLoading) {
-            return _placeholder(context, const CircularProgressIndicator());
-          }
+          return CustomScrollView(
+            slivers: [
+              _buildSliver(context, state),
+            ],
+          );
+        },
+      ),
+    );
+  }
 
-          if (state is GetFavoriteUserError) {
-            return _placeholder(
-              context,
-              CustomText(
-                text: state.message,
-                color: Colors.red,
-                fontSize: context.sp(14),
-              ),
-            );
-          }
+  Widget _buildSliver(BuildContext context, GetFavoriteUserState state) {
+    if (state is GetFavoriteUserLoading) {
+      return _placeholder(const CircularProgressIndicator());
+    }
 
-          if (state is! GetFavoriteUserLoaded) return const SizedBox.shrink();
+    if (state is GetFavoriteUserError) {
+      return _placeholder(
+        CustomText(
+          text: state.message,
+          color: Colors.red,
+          fontSize: context.sp(14),
+        ),
+      );
+    }
 
-          final favorites = state.favorites;
+    if (state is! GetFavoriteUserLoaded) {
+      return const SliverToBoxAdapter(child: SizedBox.shrink());
+    }
 
-          if (favorites.isEmpty) {
-            return _placeholder(
-              context,
-              CustomText(text: "No favorites found", fontSize: context.sp(14)),
-            );
-          }
+    final favorites = state.favorites;
 
-          return GridView.builder(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: favorites.length,
-            gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
-              crossAxisCount: 2,
-              mainAxisSpacing: context.w(12),
-              crossAxisSpacing: context.w(12),
-              childAspectRatio: 0.85,
-            ),
-            itemBuilder: (context, index) {
-              final favorite = favorites[index];
+    if (favorites.isEmpty) {
+      return _placeholder(
+        CustomText(text: "No favorites found", fontSize: context.sp(14)),
+      );
+    }
 
-              return FavoritePropertyCard(
-                imageUrl: favorite.productImageUrl ?? '',
-                price: '\$${favorite.productPrice.toStringAsFixed(2)}',
-                location: favorite.productTitle ?? '',
-                isVerified: true,
-                isFavorite: true,
-                onFavoriteTap: () {
-                  context
-                      .read<ToggleFavoriteCubit>()
-                      .toggleFavorite(favorite.productId, userId);
-                },
-              );
+    return SliverPadding(
+     padding: EdgeInsets.fromLTRB(
+        context.w(20),
+        context.w(2),
+        context.w(20),
+        context.w(20),
+      ),
+      sliver: SliverGrid.builder(
+        itemCount: favorites.length,
+        gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
+          crossAxisCount: 2,
+          mainAxisSpacing: context.w(12),
+          crossAxisSpacing: context.w(12),
+          childAspectRatio: 0.85,
+        ),
+        itemBuilder: (context, index) {
+          final favorite = favorites[index];
+
+          return FavoritePropertyCard(
+            imageUrl: favorite.productImageUrl ?? '',
+            price: '\$${favorite.productPrice.toStringAsFixed(2)}',
+            location: favorite.productTitle ?? '',
+            isVerified: true,
+            isFavorite: true,
+            onFavoriteTap: () {
+              context
+                  .read<ToggleFavoriteCubit>()
+                  .toggleFavorite(favorite.productId, userId);
             },
           );
         },
@@ -83,9 +97,9 @@ class FavoriteListWidget extends StatelessWidget {
     );
   }
 
-  Widget _placeholder(BuildContext context, Widget child) {
-    return SizedBox(
-      height: context.h(200),
+  Widget _placeholder(Widget child) {
+    return SliverFillRemaining(
+      hasScrollBody: false,
       child: Center(child: child),
     );
   }

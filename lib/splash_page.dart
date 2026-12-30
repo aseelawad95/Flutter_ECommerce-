@@ -1,6 +1,7 @@
 // ignore_for_file: use_build_context_synchronously
 
 import 'package:flutter/material.dart';
+import 'package:kashop/features/presentation/auth/pages/login_page.dart';
 import 'package:kashop/features/presentation/auth/pages/signup_page.dart';
 import 'package:kashop/features/presentation/home/pages/root.dart';
 import 'package:kashop/splash_page_body.dart';
@@ -39,7 +40,7 @@ class _SplashPageState extends State<SplashPage> {
     } else {
       Navigator.pushReplacement(
         context,
-        MaterialPageRoute(builder: (_) => const SignUpPage()),
+        MaterialPageRoute(builder: (_) => const LoginPage()),
       );
     }
   }

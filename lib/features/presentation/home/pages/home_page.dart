@@ -90,14 +90,42 @@ class HomePage extends StatelessWidget {
     );
   }
 
-  Widget _productsGrid() {
+   Widget _productsGrid() {
     return BlocBuilder<ProductsCubit, ProductsState>(
       builder: (context, state) {
+        if (state is ProductsError) {
+          return _gridMessage(
+            context,
+            Column(
+              children: [
+                CustomText(
+                  text: state.message,
+                  color: Colors.red,
+                  fontSize: context.sp(14),
+                  textAlign: TextAlign.center,
+                ),
+                TextButton(
+                  onPressed: () =>
+                      context.read<ProductsCubit>().getAllProducts(),
+                  child: CustomText(text: 'Retry', fontSize: context.sp(14)),
+                ),
+              ],
+            ),
+          );
+        }
+
         if (state is! ProductsLoaded) {
-          return const SliverToBoxAdapter(child: SizedBox.shrink());
+          return _gridMessage(context, const CircularProgressIndicator());
         }
 
         final products = state.products;
+
+        if (products.isEmpty) {
+          return _gridMessage(
+            context,
+            CustomText(text: 'No products found', fontSize: context.sp(14)),
+          );
+        }
 
         return SliverGrid(
           gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -129,6 +157,15 @@ class HomePage extends StatelessWidget {
           ),
         );
       },
+    );
+  }
+
+  Widget _gridMessage(BuildContext context, Widget child) {
+    return SliverToBoxAdapter(
+      child: Padding(
+        padding: EdgeInsets.all(context.lg),
+        child: Center(child: child),
+      ),
     );
   }
 }

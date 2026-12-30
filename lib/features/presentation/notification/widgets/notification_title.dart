@@ -20,7 +20,7 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      tileColor: item.isRead ? null : Colors.blue.withValues(alpha: 0.06),
+      tileColor: item.isRead ? null : Colors.blue.withValues(alpha: 0.01),
       contentPadding: EdgeInsets.symmetric(horizontal: context.md),
       leading: Icon(_icon, size: context.r(24)),
       title: CustomText(

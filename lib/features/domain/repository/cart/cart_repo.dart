@@ -7,4 +7,5 @@ import 'package:kashop/features/domain/entities/cart.dart';
 abstract class CartRepository {
     Future<Either<Failure, List<CartItem>>> getCarts();
     Future<Either<Failure, void>> addToCart(AddToCartModel request);
+     Future<Either<Failure, void>> removeItem(int productId);
 }

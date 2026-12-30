@@ -50,10 +50,15 @@ class _CartItemListState extends State<CartItemList> {
         );
   }
 
+  Future<void> _removeItem(int productId) async {
+    final error = await context.read<GetcartCubit>().removeItem(productId);
+
+    if (error != null && mounted) context.showMessage(error);
+  }
+
   Future<void> _handleCheckoutSuccess(CheckoutSuccess state) async {
     final checkoutCubit = context.read<CheckoutCubit>();
 
-    // كاش: الطلب انعمل، ما في دفع إلكتروني
     if (state.paymentMethod == PaymentMethod.cash) {
       context.showMessage('Order confirmed. Pay on delivery.');
       checkoutCubit.resetIdempotencyKey();
@@ -61,7 +66,6 @@ class _CartItemListState extends State<CartItemList> {
       return;
     }
 
-    // فيزا: لازم يرجع stripeUrl
     final stripeUrl = state.checkout.stripeUrl;
     if (stripeUrl == null || stripeUrl.isEmpty) {
       context.showMessage('No payment link received from the server.');
@@ -97,10 +101,15 @@ class _CartItemListState extends State<CartItemList> {
         final cartItems = state.carts;
 
         if (cartItems.isEmpty) {
-          return Center(
-            child: CustomText(
-              text: "Your cart is empty",
-              fontSize: context.sp(16),
+          return SizedBox(
+            width: double.infinity,
+            height: MediaQuery.sizeOf(context).height * 0.7,
+            child: Center(
+              child: CustomText(
+                text: "Your cart is empty",
+                fontSize: context.sp(16),
+                textAlign: TextAlign.center,
+              ),
             ),
           );
         }
@@ -108,146 +117,151 @@ class _CartItemListState extends State<CartItemList> {
         final double subTotal =
             cartItems.fold(0.0, (sum, item) => sum + item.subTotal);
 
-        return Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomText(
-              text: "Your Cart",
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: context.sp(20),
-            ),
-            _row(
-              context,
-              label: "${cartItems.length} items selected",
-              value: "Clear All",
-              valueColor: Colors.red,
-            ),
-            SizedBox(height: context.lg),
-            ListView.separated(
-              shrinkWrap: true,
-              physics: const NeverScrollableScrollPhysics(),
-              itemCount: cartItems.length,
-              separatorBuilder: (_, _) => SizedBox(height: context.md),
-              itemBuilder: (context, index) {
-                final item = cartItems[index];
+        return Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              CustomText(
+                text: "Your Cart",
+                color: Colors.black,
+                fontWeight: FontWeight.bold,
+                fontSize: context.sp(20),
+              ),
+              _row(
+                context,
+                label: "${cartItems.length} items selected",
+                value: "Clear All",
+                valueColor: Colors.red,
+              ),
+              SizedBox(height: context.lg),
+              ListView.separated(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                itemCount: cartItems.length,
+                separatorBuilder: (_, _) => SizedBox(height: context.md),
+                itemBuilder: (context, index) {
+                  final item = cartItems[index];
 
-                return Card(
-                  child: Row(
-                    children: [
-                      _productImage(context, item.productImage),
-                      Expanded(
-                        child: Padding(
-                          padding: EdgeInsets.all(context.sm),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: CustomText(
-                                      text: item.productName,
-                                      fontSize: context.sp(14),
-                                      maxLines: 2,
-                                      overflow: TextOverflow.ellipsis,
+                  return Card(
+                    color: Colors.white,
+                    child: Row(
+                      children: [
+                        _productImage(context, item.productImage),
+                        Expanded(
+                          child: Padding(
+                            padding: EdgeInsets.all(context.sm),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: CustomText(
+                                        text: item.productName,
+                                        fontSize: context.sp(14),
+                                        maxLines: 2,
+                                        overflow: TextOverflow.ellipsis,
+                                      ),
                                     ),
-                                  ),
-                                  Icon(CupertinoIcons.trash,
-                                      size: context.r(22)),
-                                ],
-                              ),
-                              if (item.discount > 0)
-                                CustomText(
-                                  text: "Discount: ${item.discount}%",
-                                  color: Colors.red,
-                                  fontSize: context.sp(13),
+                                    IconButton(
+                                      onPressed: () =>
+                                          _removeItem(item.productId),
+                                      icon: Icon(CupertinoIcons.trash,
+                                          size: context.r(22)),
+                                    ),
+                                  ],
                                 ),
-                              SizedBox(height: context.lg),
-                              Row(
-                                children: [
-                                  Expanded(
-                                    child: CustomText(
-                                      text:
-                                          "\$${item.subTotal.toStringAsFixed(2)}",
-                                      color: AppColors.primaryColor,
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: context.sp(14),
+                                if (item.discount > 0)
+                                  CustomText(
+                                    text: "Discount: ${item.discount}%",
+                                    color: Colors.red,
+                                    fontSize: context.sp(13),
+                                  ),
+                                SizedBox(height: context.lg),
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: CustomText(
+                                        text:
+                                            "\$${item.subTotal.toStringAsFixed(2)}",
+                                        color: AppColors.primaryColor,
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: context.sp(14),
+                                      ),
                                     ),
-                                  ),
-                                  _quantityControl(
-                                    context,
-                                    count: item.count,
-                                    onAdd: () => setState(() {
-                                      item.count++;
-                                      item.subTotal = item.price * item.count;
-                                    }),
-                                    onRemove: () {
-                                      if (item.count <= 1) return;
-                                      setState(() {
-                                        item.count--;
-                                        item.subTotal =
-                                            item.price * item.count;
-                                      });
-                                    },
-                                  ),
-                                ],
-                              ),
-                            ],
+                                    _quantityControl(
+                                      context,
+                                      count: item.count,
+                                      onAdd: () => setState(() {
+                                        item.count++;
+                                        item.subTotal = item.price * item.count;
+                                      }),
+                                      onRemove: () {
+                                        if (item.count <= 1) return;
+                                        setState(() {
+                                          item.count--;
+                                          item.subTotal =
+                                              item.price * item.count;
+                                        });
+                                      },
+                                    ),
+                                  ],
+                                ),
+                              ],
+                            ),
                           ),
                         ),
-                      ),
-                    ],
-                  ),
-                );
-              },
-            ),
-            SizedBox(height: context.xl),
-            _row(
-              context,
-              label: "Subtotal",
-              value: "\$${subTotal.toStringAsFixed(2)}",
-            ),
-            SizedBox(height: context.lg),
-            _row(
-              context,
-              label: "Shipping",
-              value: "Calculated at next step",
-              valueColor: AppColors.secondaryText,
-            ),
-            SizedBox(height: context.sm),
-            const Divider(),
-            SizedBox(height: context.sm),
-            _row(
-              context,
-              label: "Total",
-              value: "\$${subTotal.toStringAsFixed(2)}",
-              valueColor: AppColors.primaryColor,
-              fontSize: context.sp(20),
-            ),
-            SizedBox(height: context.lg),
-            _row(
-              context,
-              label: "Promo code",
-              value: "Apply",
-              valueColor: AppColors.primaryColor,
-            ),
-            SizedBox(height: context.lg),
-
-            _addressField(context, _streetController, 'Street'),
-            SizedBox(height: context.md),
-            _addressField(context, _cityController, 'City'),
-            SizedBox(height: context.lg),
-
-            PaymentMethodSelector(
-              selected: _selectedPayment,
-              onChanged: (method) {
-                setState(() => _selectedPayment = method);
-              },
-            ),
-            SizedBox(height: context.xl),
-
-            _checkoutButton(),
-          ],
+                      ],
+                    ),
+                  );
+                },
+              ),
+              SizedBox(height: context.xl),
+              _row(
+                context,
+                label: "Subtotal",
+                value: "\$${subTotal.toStringAsFixed(2)}",
+              ),
+              SizedBox(height: context.lg),
+              _row(
+                context,
+                label: "Shipping",
+                value: "Calculated at next step",
+                valueColor: AppColors.secondaryText,
+              ),
+              SizedBox(height: context.sm),
+              const Divider(),
+              SizedBox(height: context.sm),
+              _row(
+                context,
+                label: "Total",
+                value: "\$${subTotal.toStringAsFixed(2)}",
+                valueColor: AppColors.primaryColor,
+                fontSize: context.sp(20),
+              ),
+              SizedBox(height: context.lg),
+              _row(
+                context,
+                label: "Promo code",
+                value: "Apply",
+                valueColor: AppColors.primaryColor,
+              ),
+              SizedBox(height: context.lg),
+              _addressField(context, _streetController, 'Street'),
+              SizedBox(height: context.md),
+              _addressField(context, _cityController, 'City'),
+              SizedBox(height: context.lg),
+              PaymentMethodSelector(
+                selected: _selectedPayment,
+                onChanged: (method) {
+                  setState(() => _selectedPayment = method);
+                },
+              ),
+              SizedBox(height: context.xl),
+              _checkoutButton(),
+            ],
+          ),
         );
       },
     );

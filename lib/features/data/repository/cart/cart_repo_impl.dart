@@ -11,13 +11,14 @@ class CartRepositoryImpl extends CartRepository {
   CartRepositoryImpl(this.cartApiService);
 
   @override
-    Future<Either<Failure, List<CartItem>>> getCarts() async{
+  Future<Either<Failure, List<CartItem>>> getCarts() async {
     final result = await cartApiService.getCarts();
 
     return result.fold(
       (failure) => Left(failure),
       (productModels) {
-        final products = productModels.map((model) => model.toEntity()).toList();
+        final products =
+            productModels.map((model) => model.toEntity()).toList();
         return Right(products);
       },
     );
@@ -28,4 +29,8 @@ class CartRepositoryImpl extends CartRepository {
     return cartApiService.addToCart(request);
   }
 
+  @override
+  Future<Either<Failure, void>> removeItem(int productId) {
+    return cartApiService.removeItem(productId);
+  }
 }

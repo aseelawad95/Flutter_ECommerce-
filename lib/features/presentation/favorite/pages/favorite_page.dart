@@ -38,6 +38,15 @@ class _FavoritePageState extends State<FavoritePage> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      appBar: AppBar(
+        backgroundColor: Colors.white,
+        scrolledUnderElevation: 0,
+        title: CustomText(
+          text: 'Favorites',
+          fontSize: context.sp(20),
+          fontWeight: FontWeight.bold,
+        ),
+      ),
       backgroundColor: Colors.white,
       body: SafeArea(child: _body(context)),
     );
@@ -65,22 +74,7 @@ class _FavoritePageState extends State<FavoritePage> {
         ),
         BlocProvider(create: (_) => sl<ToggleFavoriteCubit>()),
       ],
-      child: SingleChildScrollView(
-        padding: EdgeInsets.all(context.w(20)),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            CustomText(
-              text: "Favorites",
-              color: Colors.black,
-              fontWeight: FontWeight.bold,
-              fontSize: context.sp(20),
-            ),
-            SizedBox(height: context.h(10)),
-            FavoriteListWidget(userId: id),
-          ],
-        ),
-      ),
+      child: FavoriteListWidget(userId: id),
     );
   }
 }

@@ -2,7 +2,9 @@ import 'package:dartz/dartz.dart';
 import 'package:dio/dio.dart';
 import 'package:kashop/core/helper_function/shared_prefs.dart';
 import 'package:kashop/features/data/models/login_req_params.dart';
+import 'package:kashop/features/data/models/send_sode_model.dart';
 import 'package:kashop/features/data/models/signup_req_params.dart';
+import 'package:kashop/features/data/models/verify_code_model.dart';
 import 'package:kashop/features/data/source/auth_api_service.dart';
 import 'package:kashop/features/domain/repository/auth/auth_repo.dart';
 import 'package:kashop/service_locator.dart';
@@ -106,4 +108,12 @@ class AuthRepositoryImpl extends AuthRepository {
       return Left(e);
     }
   }
+
+  @override
+  Future<Either> verifyCode(VerifyCodeModel verifyCode) =>
+      sl<AuthApiService>().verifyCode(verifyCode);
+
+       @override
+  Future<Either> sendCode(SendCodeModel sendCode) =>
+      sl<AuthApiService>().sendCode(sendCode);
 }

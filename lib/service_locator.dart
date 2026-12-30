@@ -30,9 +30,12 @@ import 'package:kashop/features/domain/repository/order/order_repo.dart';
 import 'package:kashop/features/domain/repository/product/product_repo.dart';
 import 'package:kashop/features/domain/repository/profile/profile_repo.dart';
 import 'package:kashop/features/domain/usecases/auth/login.dart';
+import 'package:kashop/features/domain/usecases/auth/send_code.dart';
 import 'package:kashop/features/domain/usecases/auth/signup.dart';
+import 'package:kashop/features/domain/usecases/auth/verify_code.dart';
 import 'package:kashop/features/domain/usecases/cart/addtocart_usecase.dart';
 import 'package:kashop/features/domain/usecases/cart/cartItem_usecase.dart';
+import 'package:kashop/features/domain/usecases/cart/remove_from_cart.dart';
 import 'package:kashop/features/domain/usecases/category/category_usecase.dart';
 import 'package:kashop/features/domain/usecases/checkout/checkout_usecase.dart';
 import 'package:kashop/features/domain/usecases/favorite/add_favorite_usecase.dart';
@@ -184,6 +187,11 @@ sl.registerSingleton<NotificationRepository>( NotificationRepositoryImpl(sl<Noti
 
   sl.registerSingleton<GetNotificationsUseCase>(GetNotificationsUseCase());
 
+  sl.registerSingleton<RemoveCartItemUseCase>(RemoveCartItemUseCase());
+  sl.registerLazySingleton<SendCodeUseCase>(() => SendCodeUseCase());
+  sl.registerLazySingleton<VerifyCodeUseCase>(() => VerifyCodeUseCase());
+  
+
 
   // Cubits
   sl.registerSingleton<ProductDetailsUseCase>(ProductDetailsUseCase());
@@ -211,4 +219,6 @@ sl.registerSingleton<NotificationRepository>( NotificationRepositoryImpl(sl<Noti
     sl.registerFactory<ProductSearchCubit>(() => ProductSearchCubit(sl<SearchProductsUseCase>()));
 
     sl.registerFactory<NotificationsCubit>(() => NotificationsCubit(sl<GetNotificationsUseCase>()));
+
+    
 }

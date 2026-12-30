@@ -2,6 +2,8 @@ import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 import 'package:kashop/features/domain/entities/cart.dart';
 import 'package:kashop/features/domain/usecases/cart/cartItem_usecase.dart';
+import 'package:kashop/features/domain/usecases/cart/remove_from_cart.dart';
+import 'package:kashop/service_locator.dart';
 
 part 'getcart_state.dart';
 
@@ -22,4 +24,16 @@ Future<void> getCarts() async {
     );
   }
   
+
+  Future<String?> removeItem(int productId) async {
+  final result = await sl<RemoveCartItemUseCase>().call(param: productId);
+
+  return result.fold(
+    (failure) => failure.message,
+    (_) {
+      getCarts();
+      return null;
+    },
+  );
+}
 }

@@ -33,7 +33,7 @@ class GetUserBlocBuilderBody extends StatelessWidget {
         return ProfileHeader(
           name: state.user.userName,
           email: state.user.email,
-          avatarUrl: 'https://i.pravatar.cc/150?img=47',
+          // avatarUrl: 'https://i.pravatar.cc/150?img=47',
         );
       },
     );
