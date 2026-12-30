@@ -3,6 +3,8 @@ import 'package:equatable/equatable.dart';
 import 'package:flutter/material.dart';
 import 'package:kashop/features/domain/entities/notification_entity.dart';
 import 'package:kashop/features/domain/usecases/notification/get_notification_usecase.dart';
+import 'package:kashop/features/domain/usecases/notification/mark_notification_read_usecase.dart';
+import 'package:kashop/service_locator.dart';
 
 part 'get_notification_state.dart';
 
@@ -31,18 +33,27 @@ class NotificationsCubit extends Cubit<NotificationsState> {
     );
   }
 
-  void addIncoming(NotificationEntity notification) {
-  debugPrint('CUBIT addIncoming: ${notification.id}');
-  final current = state;
-  final list = current is NotificationsLoaded
-      ? current.notifications
-      : <NotificationEntity>[];
+  Future<void> markAsRead(int id) async {
+    final result = await sl<MarkNotificationAsReadUseCase>().call(param: id);
 
-  if (list.any((n) => n.id == notification.id)) {
-    debugPrint('CUBIT addIncoming: duplicate, skipped');
-    return;
+    await result.fold(
+      (failure) async => debugPrint('CUBIT markAsRead failed: ${failure.message}'),
+      (_) => refresh(),
+    );
   }
 
-  emit(NotificationsLoaded([notification, ...list]));
-}
+  void addIncoming(NotificationEntity notification) {
+    debugPrint('CUBIT addIncoming: ${notification.id}');
+    final current = state;
+    final list = current is NotificationsLoaded
+        ? current.notifications
+        : <NotificationEntity>[];
+
+    if (list.any((n) => n.id == notification.id)) {
+      debugPrint('CUBIT addIncoming: duplicate, skipped');
+      return;
+    }
+
+    emit(NotificationsLoaded([notification, ...list]));
+  }
 }

@@ -9,16 +9,14 @@ import 'package:kashop/service_locator.dart';
 
 abstract class NotificationApiService {
   Future<Either<Failure, List<NotificationModel>>> getNotifications();
+  Future<Either<Failure, Unit>> markAsRead(int id);
 }
 
 class NotificationApiServiceImp extends NotificationApiService {
   @override
   Future<Either<Failure, List<NotificationModel>>> getNotifications() async {
-    debugPrint('NOTIF api service called');
     try {
       final response = await sl<DioClient>().get(ApiUrls.notifications);
-      debugPrint('NOTIF status: ${response.statusCode}');
-      debugPrint('NOTIF data: ${response.data}');
 
       final raw = response.data is List ? response.data : response.data['data'];
 
@@ -28,11 +26,21 @@ class NotificationApiServiceImp extends NotificationApiService {
 
       return Right(notifications);
     } on DioException catch (e) {
-      debugPrint(
-          'NOTIF dio error: ${e.type} | status: ${e.response?.statusCode} | data: ${e.response?.data}');
       return Left(ServerFailure(_extractMessage(e)));
     } catch (e, st) {
       debugPrint('NOTIF parse error: $e\n$st');
+      return Left(ServerFailure(e.toString()));
+    }
+  }
+
+  @override
+  Future<Either<Failure, Unit>> markAsRead(int id) async {
+    try {
+      await sl<DioClient>().put('${ApiUrls.notifications}/$id/read');
+      return const Right(unit);
+    } on DioException catch (e) {
+      return Left(ServerFailure(_extractMessage(e)));
+    } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
   }
@@ -43,9 +51,7 @@ class NotificationApiServiceImp extends NotificationApiService {
     if (data is Map && data['message'] != null) {
       return data['message'].toString();
     }
-    if (data is String && data.isNotEmpty) {
-      return data;
-    }
+    if (data is String && data.isNotEmpty) return data;
 
     final status = e.response?.statusCode;
     if (status != null) return 'Request failed with status $status';

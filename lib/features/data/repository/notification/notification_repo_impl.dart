@@ -17,4 +17,9 @@ class NotificationRepositoryImpl extends NotificationRepository {
       (models) => Right(models.map((m) => m.toEntity()).toList()),
     );
   }
+
+  @override
+  Future<Either<Failure, Unit>> markAsRead(int id) {
+    return notificationApiService.markAsRead(id);
+  }
 }

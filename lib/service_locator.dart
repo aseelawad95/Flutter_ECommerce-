@@ -43,6 +43,7 @@ import 'package:kashop/features/domain/usecases/checkout/checkout_usecase.dart';
 import 'package:kashop/features/domain/usecases/favorite/add_favorite_usecase.dart';
 import 'package:kashop/features/domain/usecases/favorite/get_favorite_usecase.dart';
 import 'package:kashop/features/domain/usecases/notification/get_notification_usecase.dart';
+import 'package:kashop/features/domain/usecases/notification/mark_notification_read_usecase.dart';
 import 'package:kashop/features/domain/usecases/order/order_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_details_usecase.dart';
 import 'package:kashop/features/domain/usecases/product/product_usecase.dart';
@@ -194,6 +195,7 @@ sl.registerSingleton<NotificationRepository>( NotificationRepositoryImpl(sl<Noti
   sl.registerLazySingleton<SendCodeUseCase>(() => SendCodeUseCase());
   sl.registerLazySingleton<VerifyCodeUseCase>(() => VerifyCodeUseCase());
   sl.registerSingleton<UpdateQuantityUseCase>(UpdateQuantityUseCase());
+  sl.registerLazySingleton(() => MarkNotificationAsReadUseCase());
   
 
 

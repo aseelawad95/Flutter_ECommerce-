@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/domain/entities/notification_entity.dart';
+import 'package:kashop/features/presentation/notification/bloc/get_notification_cubit.dart';
 
 class NotificationTile extends StatelessWidget {
   final NotificationEntity item;
@@ -20,7 +22,10 @@ class NotificationTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ListTile(
-      tileColor: item.isRead ? null : Colors.blue.withValues(alpha: 0.01),
+      onTap: item.isRead
+          ? null
+          : () => context.read<NotificationsCubit>().markAsRead(item.id),
+      tileColor: item.isRead ? null : Colors.grey.withValues(alpha: 0.2),
       contentPadding: EdgeInsets.symmetric(horizontal: context.md),
       leading: Icon(_icon, size: context.r(24)),
       title: CustomText(

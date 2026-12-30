@@ -4,4 +4,5 @@ import 'package:kashop/features/domain/entities/notification_entity.dart';
 
 abstract class NotificationRepository {
   Future<Either<Failure, List<NotificationEntity>>> getNotifications();
+  Future<Either<Failure, Unit>> markAsRead(int id);
 }
