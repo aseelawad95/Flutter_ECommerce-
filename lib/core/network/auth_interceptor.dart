@@ -1,14 +1,14 @@
 import 'package:dio/dio.dart';
+import 'package:flutter_dotenv/flutter_dotenv.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class AuthInterceptor extends Interceptor {
-  // هاد نفس الـ Dio تبع DioClient
   final Dio dio;
 
   AuthInterceptor(this.dio);
 
-  static const _refreshUrl =
-      'https://kashopk-proj.runasp.net/api/Account/RefreshToken';
+  static String get _refreshUrl =>
+      '${dotenv.env['BASE_HOST']}/api/Account/RefreshToken';
 
   static void Function()? onSessionExpired;
 
@@ -18,6 +18,7 @@ class AuthInterceptor extends Interceptor {
     final p = path.toLowerCase();
     return p.contains('/account/login') ||
         p.contains('/account/register') ||
+        p.contains('/account/google') ||
         p.contains('/account/refreshtoken');
   }
 
@@ -38,6 +39,10 @@ class AuthInterceptor extends Interceptor {
 
   @override
   void onError(DioException err, ErrorInterceptorHandler handler) async {
+    print('ERROR ${err.requestOptions.path}\n'
+        'SENT: ${err.requestOptions.data}\n'
+        'RESPONSE: ${err.response?.data}');
+
     final request = err.requestOptions;
 
     if (err.response?.statusCode != 401 ||

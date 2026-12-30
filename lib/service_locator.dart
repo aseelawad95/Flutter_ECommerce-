@@ -15,6 +15,7 @@ import 'package:kashop/features/data/source/cart_api_service.dart';
 import 'package:kashop/features/data/source/category_api_service.dart';
 import 'package:kashop/features/data/source/checkout_api_service.dart';
 import 'package:kashop/features/data/source/favorite_api_service.dart';
+import 'package:kashop/features/data/source/google_auth_service.dart';
 import 'package:kashop/features/data/source/notification_api_service.dart';
 import 'package:kashop/features/data/source/order_api_service.dart';
 import 'package:kashop/features/data/source/payment_luncher_service.dart';
@@ -103,6 +104,7 @@ void setupServiceLocator() {
    sl.registerLazySingleton<PaymentLauncherService>(
   () => const PaymentLauncherService(),
 );
+sl.registerLazySingleton(() => GoogleAuthService(sl<DioClient>()));
 
 
 

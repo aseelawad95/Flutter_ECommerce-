@@ -3,6 +3,7 @@ import 'package:kashop/features/domain/entities/user.dart';
 class UserModel {
   final String id;
   final String userName;
+  final String? fullName;
   final String email;
   final String phoneNumber;
   final bool? isBlocked;
@@ -13,9 +14,10 @@ class UserModel {
   UserModel({
     required this.id,
     required this.userName,
+    this.fullName,
     required this.email,
     required this.phoneNumber,
-     this.isBlocked,
+    this.isBlocked,
     this.role,
     this.city,
     this.street,
@@ -23,11 +25,12 @@ class UserModel {
 
   factory UserModel.fromJson(Map<String, dynamic> json) {
     return UserModel(
-      id: json['id'] as String,
-      userName: json['userName'] as String,
-      email: json['email'] as String,
-      phoneNumber: json['phoneNumber'] as String,
-      isBlocked: json['isBlocked'] as bool,
+      id: json['id'] as String? ?? '',
+      userName: json['userName'] as String? ?? '',
+      fullName: json['fullName'] as String?,
+      email: json['email'] as String? ?? '',
+      phoneNumber: json['phoneNumber'] as String? ?? '',
+      isBlocked: json['isBlocked'] as bool?,
       role: json['role'] as String?,
       city: json['city'] as String?,
       street: json['street'] as String?,
@@ -35,9 +38,11 @@ class UserModel {
   }
 
   User toEntity() {
+    final name = fullName?.trim() ?? '';
+
     return User(
       id: id,
-      userName: userName,
+      userName: name.isNotEmpty ? name : userName,
       email: email,
       phoneNumber: phoneNumber,
       isBlocked: isBlocked ?? false,
@@ -46,12 +51,14 @@ class UserModel {
       street: street ?? '',
     );
   }
+
   Map<String, dynamic> toJson() {
     return {
       'id': id,
       'userName': userName,
+      'fullName': fullName,
       'email': email,
-    'phoneNumber': phoneNumber,
+      'phoneNumber': phoneNumber,
       'isBlocked': isBlocked,
       'role': role,
       'city': city,
@@ -59,4 +66,3 @@ class UserModel {
     };
   }
 }
-

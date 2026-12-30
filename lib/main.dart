@@ -7,6 +7,7 @@ import 'package:kashop/common/button/button_cubit.dart';
 import 'package:kashop/core/helper_function/shared_prefs.dart';
 import 'package:kashop/core/navigation/app_navigator.dart';
 import 'package:kashop/core/network/auth_interceptor.dart';
+import 'package:kashop/core/network/cookie_setup.dart';
 import 'package:kashop/features/data/source/local_notification_service.dart';
 import 'package:kashop/features/domain/usecases/notification/get_notification_usecase.dart';
 import 'package:kashop/features/presentation/auth/pages/login_page.dart';
@@ -22,12 +23,15 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
+
+  await dotenv.load(fileName: '.env');
+  await initCookieJar();
   setupServiceLocator();
+
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
   FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await LocalNotificationService.instance.init();
   await SharedPrefsHelper.instance.init();
-  await dotenv.load(fileName: '.env');
 
   AuthInterceptor.onSessionExpired = () {
     navigatorKey.currentState?.pushAndRemoveUntil(

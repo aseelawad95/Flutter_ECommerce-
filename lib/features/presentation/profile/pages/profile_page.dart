@@ -151,7 +151,8 @@ class _ProfilePageState extends State<ProfilePage> {
                   id,
                   UserModel(
                     id: id,
-                    userName: name,
+                    fullName: name,
+                     userName: '',
                     email: email,
                     phoneNumber: "",
                   ),

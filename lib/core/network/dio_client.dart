@@ -1,20 +1,17 @@
 import 'package:dio/dio.dart';
-import 'package:cookie_jar/cookie_jar.dart';
 import 'package:kashop/core/network/auth_interceptor.dart';
+import 'package:kashop/core/network/cookie_setup.dart';
 
 import 'interceptors.dart';
 
 class DioClient {
   late final Dio _dio;
-  late final CookieJar cookieJar;
 
   DioClient() {
-    cookieJar = CookieJar();
-
     _dio = Dio(
       BaseOptions(
         headers: {
-          'Content-Type': 'application/json; charset=UTF-8'
+          'Content-Type': 'application/json; charset=UTF-8',
         },
         responseType: ResponseType.json,
         sendTimeout: const Duration(seconds: 10),
@@ -22,11 +19,11 @@ class DioClient {
       ),
     );
 
+    addCookies(_dio); // لازم قبل AuthInterceptor
+
     _dio.interceptors.addAll([
-      // CookieManager(_cookieJar),
       AuthInterceptor(_dio),
       LoggerInterceptor(),
-      // TokenInterceptor()
     ]);
   }
 
@@ -37,42 +34,33 @@ class DioClient {
     Options? options,
     CancelToken? cancelToken,
     ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      final Response response = await _dio.get(
-        url,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response;
-    } on DioException {
-      rethrow;
-    }
+  }) {
+    return _dio.get(
+      url,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      onReceiveProgress: onReceiveProgress,
+    );
   }
 
   // POST METHOD
   Future<Response> post(
     String url, {
-    data,
+    dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      final Response response = await _dio.post(
-        url,
-        data: data,
-        options: options,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+  }) {
+    return _dio.post(
+      url,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
   }
 
   // PUT METHOD
@@ -84,44 +72,37 @@ class DioClient {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      final Response response = await _dio.put(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-        onReceiveProgress: onReceiveProgress,
-      );
-      return response;
-    } catch (e) {
-      rethrow;
-    }
+  }) {
+    return _dio.put(
+      url,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
   }
 
   // DELETE METHOD
   Future<dynamic> delete(
     String url, {
-    data,
+    dynamic data,
     Map<String, dynamic>? queryParameters,
     Options? options,
     CancelToken? cancelToken,
   }) async {
-    try {
-      final Response response = await _dio.delete(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-      );
-      return response.data;
-    } catch (e) {
-      rethrow;
-    }
+    final response = await _dio.delete(
+      url,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+    );
+    return response.data;
   }
+
+  // PATCH METHOD
   Future<Response> patch(
     String url, {
     dynamic data,
@@ -130,20 +111,15 @@ class DioClient {
     CancelToken? cancelToken,
     ProgressCallback? onSendProgress,
     ProgressCallback? onReceiveProgress,
-  }) async {
-    try {
-      final Response response = await _dio.patch(
-        url,
-        data: data,
-        queryParameters: queryParameters,
-        options: options,
-        cancelToken: cancelToken,
-        onSendProgress: onSendProgress,
-       onReceiveProgress: onReceiveProgress,
-      );
-      return response;
-   } catch (e) {
-      rethrow;
-    }
+  }) {
+    return _dio.patch(
+      url,
+      data: data,
+      queryParameters: queryParameters,
+      options: options,
+      cancelToken: cancelToken,
+      onSendProgress: onSendProgress,
+      onReceiveProgress: onReceiveProgress,
+    );
   }
 }

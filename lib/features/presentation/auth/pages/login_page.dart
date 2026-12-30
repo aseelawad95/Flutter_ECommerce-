@@ -6,12 +6,15 @@ import 'package:kashop/common/widgets/basic_app_button.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/common/widgets/custom_textfield.dart';
 import 'package:kashop/core/constants/app_colors.dart';
+import 'package:kashop/core/helper_function/message_extension.dart';
 import 'package:kashop/core/helper_function/responsive_extension.dart';
 import 'package:kashop/features/data/models/login_req_params.dart';
+import 'package:kashop/features/data/source/google_auth_service.dart';
 import 'package:kashop/features/domain/usecases/auth/login.dart';
+import 'package:kashop/features/presentation/auth/bloc/google_auth/google_auth_cubit.dart';
 import 'package:kashop/features/presentation/auth/pages/send_code_page.dart';
-
 import 'package:kashop/features/presentation/auth/pages/signup_page.dart';
+import 'package:kashop/features/presentation/auth/widgets/google_button.dart';
 import 'package:kashop/features/presentation/home/pages/root.dart';
 import 'package:kashop/service_locator.dart';
 
@@ -33,25 +36,28 @@ class _LoginPageState extends State<LoginPage> {
     super.dispose();
   }
 
+  void _goHome(BuildContext context) {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(builder: (_) => const Root()),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       body: SafeArea(
-        child: BlocProvider(
-          create: (_) => ButtonCubit(),
+        child: MultiBlocProvider(
+          providers: [
+            BlocProvider(create: (_) => ButtonCubit()),
+            BlocProvider(create: (_) => GoogleAuthCubit(sl<GoogleAuthService>())),
+          ],
           child: BlocListener<ButtonCubit, ButtonState>(
             listener: (context, state) {
-              if (state is ButtonSuccessState) {
-                Navigator.pushReplacement(
-                  context,
-                  MaterialPageRoute(builder: (_) => const Root()),
-                );
-              }
+              if (state is ButtonSuccessState) _goHome(context);
               if (state is ButtonFailureState) {
-                ScaffoldMessenger.of(
-                  context,
-                ).showSnackBar(SnackBar(content: Text(state.errorMessage)));
+                context.showMessage(state.errorMessage);
               }
             },
             child: Center(
@@ -124,6 +130,14 @@ class _LoginPageState extends State<LoginPage> {
           ),
           SizedBox(height: context.xl),
           _loginButton(),
+          SizedBox(height: context.lg),
+          Builder(
+            builder: (context) => SizedBox(
+              width: double.infinity,
+              height: context.h(50),
+              child: GoogleButton(onSuccess: (_) => _goHome(context)),
+            ),
+          ),
           SizedBox(height: context.xl),
           _signUpRow(context),
         ],
