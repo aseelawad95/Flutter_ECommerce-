@@ -3,8 +3,10 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:kashop/common/widgets/custom_text.dart';
 import 'package:kashop/core/constants/app_colors.dart';
 import 'package:kashop/core/helper_function/responsive_extension.dart';
+import 'package:kashop/features/domain/entities/order_status.dart';
 import 'package:kashop/features/presentation/order/bloc/get_orders_cubit.dart';
 import 'package:kashop/features/presentation/order/widgets/order_card.dart';
+import 'package:kashop/features/presentation/order/widgets/track_order_sheet.dart';
 
 class OrdersList extends StatelessWidget {
   const OrdersList({super.key});
@@ -50,11 +52,19 @@ class OrdersList extends StatelessWidget {
           physics: const NeverScrollableScrollPhysics(),
           itemCount: orders.length,
           separatorBuilder: (_, _) => SizedBox(height: context.h(14)),
-          itemBuilder: (_, index) => OrderCard(
-            order: orders[index],
-            onPrimaryActionTap: () {},
-            onSecondaryActionTap: () {},
-          ),
+          itemBuilder: (context, index) {
+            final order = orders[index];
+
+            return OrderCard(
+              order: order,
+              onPrimaryActionTap: () {
+                if (order.orderStatus == OrderStatus.shipped) {
+                  TrackOrderSheet.show(context, order);
+                }
+              },
+              onSecondaryActionTap: () {},
+            );
+          },
         );
       },
     );

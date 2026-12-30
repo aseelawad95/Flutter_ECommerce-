@@ -10,43 +10,38 @@ import 'package:kashop/features/domain/entities/product_filter.dart';
 import 'package:kashop/service_locator.dart';
 
 abstract class ProductApiService {
-  
-   Future<Either<Failure, List<ProductModel>>> getAllProducts();
-   Future<Either<Failure, ProductDetailModel>> getProductById(int  id);
-   Future<Either<Failure, Paginated<ProductModel>>> searchProducts(
+  Future<Either<Failure, List<ProductModel>>> getAllProducts();
+  Future<Either<Failure, ProductDetailModel>> getProductById(int id);
+  Future<Either<Failure, Paginated<ProductModel>>> searchProducts(
     ProductFilter filter,
   );
-} 
+}
 
 class ProductApiServiceImpl extends ProductApiService {
- 
-   @override
+  @override
   Future<Either<Failure, List<ProductModel>>> getAllProducts() async {
-     try {
-      final response = await sl<DioClient>().get(ApiUrls.products,
-      );
+    try {
+      final response = await sl<DioClient>().get(ApiUrls.products);
 
-     final List<ProductModel> products = (response.data['data'] as List)
-    .map((json) => ProductModel.fromJson(json))
-    .toList();
+      final products = (response.data['data'] as List)
+          .map((json) => ProductModel.fromJson(json))
+          .toList();
 
       return Right(products);
     } on DioException catch (e) {
-      return Left(ServerFailure(e.response?.data['message'] ?? 'Unknown error'));
+      return Left(_failure(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
-  
   }
-  
- @override
-  Future<Either<Failure, ProductDetailModel>> getProductById(int  id) async {
+
+  @override
+  Future<Either<Failure, ProductDetailModel>> getProductById(int id) async {
     try {
       final response = await sl<DioClient>().get('${ApiUrls.products}/$id');
-      final product = ProductDetailModel.fromJson(response.data);
-      return Right(product);
+      return Right(ProductDetailModel.fromJson(response.data));
     } on DioException catch (e) {
-      return Left(ServerFailure(e.response?.data['message'] ?? 'Unknown error'));
+      return Left(_failure(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
@@ -77,15 +72,25 @@ class ProductApiServiceImpl extends ProductApiService {
         ),
       );
     } on DioException catch (e) {
-      final data = e.response?.data;
-      final message = data is Map ? data['message'] : null;
-      return Left(ServerFailure(message?.toString() ?? 'Unknown error'));
+      return Left(_failure(e));
     } catch (e) {
       return Left(ServerFailure(e.toString()));
     }
   }
 
-  
+  ServerFailure _failure(DioException e) {
+    final data = e.response?.data;
+    var message = e.message ?? 'Unknown error';
+
+    if (data is Map && data['message'] != null) {
+      message = data['message'].toString();
+    } else if (data is String && data.isNotEmpty) {
+      message = data;
+    }
+
+    return ServerFailure('${e.response?.statusCode ?? ''} $message'.trim());
+  }
+
   Map<String, dynamic> _toQuery(ProductFilter f) {
     final search = f.search?.trim();
     return {
@@ -98,5 +103,4 @@ class ProductApiServiceImpl extends ProductApiService {
       'Limit': f.limit,
     };
   }
-  }
-
+}

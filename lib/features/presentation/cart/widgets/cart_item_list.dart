@@ -56,6 +56,13 @@ class _CartItemListState extends State<CartItemList> {
     if (error != null && mounted) context.showMessage(error);
   }
 
+  Future<void> _updateQuantity(int productId, int count) async {
+    final error =
+        await context.read<GetcartCubit>().updateQuantity(productId, count);
+
+    if (error != null && mounted) context.showMessage(error);
+  }
+
   Future<void> _handleCheckoutSuccess(CheckoutSuccess state) async {
     final checkoutCubit = context.read<CheckoutCubit>();
 
@@ -193,17 +200,17 @@ class _CartItemListState extends State<CartItemList> {
                                     _quantityControl(
                                       context,
                                       count: item.count,
-                                      onAdd: () => setState(() {
-                                        item.count++;
-                                        item.subTotal = item.price * item.count;
-                                      }),
+                                      onAdd: () => _updateQuantity(
+                                        item.productId,
+                                        item.count + 1,
+                                      ),
                                       onRemove: () {
-                                        if (item.count <= 1) return;
-                                        setState(() {
-                                          item.count--;
-                                          item.subTotal =
-                                              item.price * item.count;
-                                        });
+                                        if (item.count > 1) {
+                                          _updateQuantity(
+                                            item.productId,
+                                            item.count - 1,
+                                          );
+                                        }
                                       },
                                     ),
                                   ],

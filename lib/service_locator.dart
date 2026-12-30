@@ -36,6 +36,7 @@ import 'package:kashop/features/domain/usecases/auth/verify_code.dart';
 import 'package:kashop/features/domain/usecases/cart/addtocart_usecase.dart';
 import 'package:kashop/features/domain/usecases/cart/cartItem_usecase.dart';
 import 'package:kashop/features/domain/usecases/cart/remove_from_cart.dart';
+import 'package:kashop/features/domain/usecases/cart/update_quantity.dart';
 import 'package:kashop/features/domain/usecases/category/category_usecase.dart';
 import 'package:kashop/features/domain/usecases/checkout/checkout_usecase.dart';
 import 'package:kashop/features/domain/usecases/favorite/add_favorite_usecase.dart';
@@ -190,6 +191,7 @@ sl.registerSingleton<NotificationRepository>( NotificationRepositoryImpl(sl<Noti
   sl.registerSingleton<RemoveCartItemUseCase>(RemoveCartItemUseCase());
   sl.registerLazySingleton<SendCodeUseCase>(() => SendCodeUseCase());
   sl.registerLazySingleton<VerifyCodeUseCase>(() => VerifyCodeUseCase());
+  sl.registerSingleton<UpdateQuantityUseCase>(UpdateQuantityUseCase());
   
 
 

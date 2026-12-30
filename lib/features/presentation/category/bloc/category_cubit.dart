@@ -7,7 +7,7 @@ import '../../../domain/entities/category.dart';
 part 'category_state.dart';
 
 class CategoryCubit extends Cubit<CategoryState> {
-    final CategoryUseCase categoryUseCase;
+  final CategoryUseCase categoryUseCase;
 
   CategoryCubit(this.categoryUseCase) : super(CategoryInitial());
 
@@ -15,10 +15,11 @@ class CategoryCubit extends Cubit<CategoryState> {
     emit(CategoryLoading());
 
     final result = await categoryUseCase.call();
+    if (isClosed) return;
 
     result.fold(
       (failure) => emit(CategoryError(failure.message.toString())),
-      (products) => emit(CategoryLoaded(products)),
+      (categories) => emit(CategoryLoaded(categories)),
     );
   }
 }

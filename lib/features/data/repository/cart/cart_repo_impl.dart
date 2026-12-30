@@ -16,11 +16,7 @@ class CartRepositoryImpl extends CartRepository {
 
     return result.fold(
       (failure) => Left(failure),
-      (productModels) {
-        final products =
-            productModels.map((model) => model.toEntity()).toList();
-        return Right(products);
-      },
+      (models) => Right(models.map((model) => model.toEntity()).toList()),
     );
   }
 
@@ -32,5 +28,10 @@ class CartRepositoryImpl extends CartRepository {
   @override
   Future<Either<Failure, void>> removeItem(int productId) {
     return cartApiService.removeItem(productId);
+  }
+
+  @override
+  Future<Either<Failure, void>> updateQuantity(int productId, int count) {
+    return cartApiService.updateQuantity(productId, count);
   }
 }
